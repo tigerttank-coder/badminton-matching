@@ -2367,7 +2367,11 @@ function fetchSheetRows(id){
       .then(function(text){
         if (/^\s*<(!doctype|html)/i.test(text)) throw new Error('not csv');
         var rows = parseRoster(text);
-        if (!rows.length) throw new Error('empty');
+        if (!rows.length){
+          // 머리글만 있는 빈 응답 시트 — 읽기는 성공했으니 '새 신청자 없음'으로 본다
+          if (/이름|전화|성별|급수|타임스탬프/.test(text)) return [];
+          throw new Error('empty');
+        }
         return rows;
       })
       .catch(function(){ return tryCsv(i + 1); });
