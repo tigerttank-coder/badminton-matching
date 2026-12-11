@@ -37,6 +37,8 @@
   /* 남·여 네임카드 전체 배경(웜 네이비/로즈) */
   --mcard-bg:#e9eef5; --mcard-bd:#a8bcd4; --mcard-sel:#dae5f1;
   --fcard-bg:#fbe9f0; --fcard-bd:#e2a7c1; --fcard-sel:#f6d3e2;
+  /* 경기 중 코트 바탕 — 빨간 '초과' 상태와 헷갈리지 않게 차분한 웜 블루 */
+  --live:#eef2f8;
   --lvS-c:#5e3f86; --lvS-b:#ede9fe; --lvS-r:#cbb9dd;
   --lvA-c:#b42318; --lvA-b:#fee4e2;
   --lvB-c:#8a5300; --lvB-b:#fff0c2;
@@ -59,6 +61,7 @@
     --sh:0 1px 2px rgba(0,0,0,.45), 0 10px 24px -18px rgba(0,0,0,.9);
     --mcard-bg:#1a2431; --mcard-bd:#3a4e66; --mcard-sel:#22303f;
     --fcard-bg:#2a1720; --fcard-bd:#5f3547; --fcard-sel:#3a2029;
+    --live:#1a2432;
     --lvS-c:#c9b4e6; --lvS-b:#261c38; --lvS-r:#5f4a8a;
     --lvA-c:#f5b0a5; --lvA-b:#3a1a16;
     --lvB-c:#eccd93; --lvB-b:#3a2c10;
@@ -194,7 +197,7 @@ h1,h2,h3,p{margin:0}
   cursor:default; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
   box-shadow:0 2px 6px rgba(60,45,30,.06);
 }
-.court.live{background:var(--greenL); border-color:var(--green)}
+.court.live{background:var(--live); border-color:var(--green)}
 .court.ev{background:var(--purpleL); border-color:#a68cc0}
 .ch{display:flex; align-items:center; gap:4px; min-width:0; font-size:11.5px; color:var(--ink2); font-weight:700}
 .cnum{font-size:13px; font-weight:900; color:#fff; background:var(--green); padding:2px 8px; border-radius:7px; letter-spacing:-.2px; white-space:nowrap; line-height:1.35}
