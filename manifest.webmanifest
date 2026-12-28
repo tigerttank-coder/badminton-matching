@@ -1,7 +1,7 @@
 {
-  "name": "배드민턴 게임 매칭",
-  "short_name": "배드민턴 매칭",
-  "description": "배드민턴 게임 매칭 — 코트 배정·대기 명단·자동 매칭 게임보드와 사전 설문",
+  "name": "테스트 배드민턴 게임보드",
+  "short_name": "테스트 보드",
+  "description": "테스트 배드민턴 게임보드 — 코트 배정·대기 명단·자동 매칭과 사전 설문",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./index.html",

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1e3a8a">
-<title>[테스트·일반] 배드민턴 게임보드</title>
+<title>[테스트] 배드민턴 게임보드</title>
 <!-- PWA · 홈 화면에 추가 (앱처럼 전체화면 실행) -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -14,9 +14,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="배드민턴 매칭">
-<meta name="application-name" content="배드민턴 보드">
-<meta name="description" content="배드민턴 모임 자동 게임 매칭 보드 — 코트 배정·대기 명단·자동 매칭">
+<meta name="apple-mobile-web-app-title" content="테스트 보드">
+<meta name="application-name" content="테스트 보드">
+<meta name="description" content="테스트 배드민턴 게임보드 — 코트 배정·대기 명단·자동 매칭">
 <style>
 /* ===== 배드민턴 게임보드 — 태블릿 가로 우선, 폰 세로 대응 ===== */
 *,*::before,*::after{box-sizing:border-box}
@@ -1783,7 +1783,7 @@ table.brk td.bc.x{background:var(--purpleL)}
   <div class="brand">
     <span class="logo" aria-hidden="true">🏸</span>
     <div class="bt">
-      <h1>배드민턴 게임보드 <span class="club">내멋대로78</span><button class="subtag empty" id="btnSubtitle" type="button" title="모임 부제목 바꾸기">+ 부제목</button></h1>
+      <h1>배드민턴 게임보드 <span class="club">테스트</span><button class="subtag empty" id="btnSubtitle" type="button" title="모임 부제목 바꾸기">+ 부제목</button></h1>
       <div class="clock" id="clock">--:--</div>
     </div>
   </div>
@@ -1803,7 +1803,7 @@ table.brk td.bc.x{background:var(--purpleL)}
   </div>
 </header>
 
-<div class="printhead"><b>내멋대로78 배드민턴 게임보드</b> · <span id="printDate"></span> · <span id="printSummary"></span></div>
+<div class="printhead"><b>테스트 배드민턴 게임보드</b> · <span id="printDate"></span> · <span id="printSummary"></span></div>
 
 <div class="leftcol" id="leftCol">
 <section class="courts" id="courts" aria-label="코트 현황"></section>
@@ -1967,7 +1967,7 @@ var LS_SEED_CLEAN = 'badminton.matching.migrate.v2_clean_seed';   // 옛 예시 
 var SCHEMA = 1;
 var LS_AUTO_PANEL = 'badminton.matching.autoPanel.v1';   // 자동 매칭 패널 펼침 여부 — 이 기기에만 저장(기본 접힘)
 var LS_QWIDE = 'badminton.matching.qwide.v1';   // 자동 운영 모드(대기열 3열 넓게 보기) — 이 기기에만 저장(기본 꺼짐)
-var CLUB_NAME = '내멋대로78';          // 모임 이름 — 인쇄 제목에 들어갑니다
+var CLUB_NAME = '테스트';              // 모임 이름 — 테스트 베드(일반용) 표시용. 인쇄·대진표·공유 제목에 들어갑니다
 var OLD_CLUB = '인강클럽';             // 옛 모임 이름 — 저장된 모임 이름은 새 이름으로 바꿉니다
 /* 기본 응답 시트 — 구글 폼 응답이 쌓이는 실제 시트.
    [시트 연동]에서 다른 주소를 저장하지 않는 한 이 시트를 그대로 씁니다. */
@@ -10825,8 +10825,8 @@ function openSurveyLink(){
   var body = document.createElement('div');
   body.innerHTML =
     '<p class="note">카톡·문자로 보낼 <b>참가 신청 주소</b>입니다. 회원이 이 주소에서 신청하면 구글 폼·시트에 쌓이고, 보드의 <b>[시트 연동]</b>으로 불러오면 <b>출석 대기</b>에 뜽니다.</p>' +
-    (state.meeting ? '<p class="note" style="margin-top:4px">설문 제목이 <b>내멋대로78 ' + esc(state.meeting) + ' 사전 설문</b> 으로 열립니다.</p>' :
-      '<p class="note" style="margin-top:4px">⋯ → <b>🏷 모임 부제목 변경</b>을 넣어 두면 설문 제목이 <b>내멋대로78 {부제목} 사전 설문</b> 으로 나옵니다.</p>') +
+    (state.meeting ? '<p class="note" style="margin-top:4px">설문 제목이 <b>테스트 ' + esc(state.meeting) + ' 사전 설문</b> 으로 열립니다.</p>' :
+      '<p class="note" style="margin-top:4px">⋯ → <b>🏷 모임 부제목 변경</b>을 넣어 두면 설문 제목이 <b>테스트 {부제목} 사전 설문</b> 으로 나옵니다.</p>') +
     '<div class="field" style="margin-top:10px"><label>참가 신청 주소</label>' +
       '<input id="svUrl" readonly value="' + esc(url) + '" style="user-select:text; -webkit-user-select:text"></div>' +
     '<p class="note" id="svHint" style="margin-top:2px">주소를 <b>길게 눌러 전체 선택</b>한 뒤 복사하세요 (컴퓨터는 Ctrl+C).</p>';
@@ -10966,13 +10966,13 @@ function cleanEnglishSeedOnce(){
 function openMeetingName(){
   var body = document.createElement('div');
   body.innerHTML =
-    '<p class="note"><b>내멋대로78</b>은 그대로 두고, 이번 모임만의 부제목을 붙입니다.<br>' +
-      '예: <b>정기모임</b> · <b>12월 송년회</b> · <b>번개모임</b> — 인쇄 제목, 설문 제목(<b>내멋대로78 {부제목} 사전 설문</b>), 현황 이미지에 같이 나옵니다.</p>' +
+    '<p class="note"><b>테스트</b>는 그대로 두고, 이번 모임만의 부제목을 붙입니다.<br>' +
+      '예: <b>정기모임</b> · <b>12월 송년회</b> · <b>번개모임</b> — 인쇄 제목, 설문 제목(<b>테스트 {부제목} 사전 설문</b>), 현황 이미지에 같이 나옵니다.</p>' +
     '<div class="field" style="margin-top:8px"><label>모임 부제목</label>' +
-      '<input id="mtName" maxlength="24" placeholder="예: 12월 송년회 (비우면 내멋대로78만 표시)" value="' + esc(state.meeting || '') + '"></div>';
+      '<input id="mtName" maxlength="24" placeholder="예: 12월 송년회 (비우면 테스트만 표시)" value="' + esc(state.meeting || '') + '"></div>';
   openModal({
     title:'🏷 모임 부제목 변경',
-    sub:'대제목 내멋대로78 뒤에 붙는 이름입니다.',
+    sub:'대제목 테스트 뒤에 붙는 이름입니다.',
     body: body,
     actions: [
       { label:'취소', kind:'ghost', onClick:function(c){ c(); } },

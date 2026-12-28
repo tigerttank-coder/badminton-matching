@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1e3a8a">
-<title>[테스트·일반] 내멋대로78 정기모임 사전 설문</title>
+<title>[테스트] 참가 신청</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="사전 설문">
-<meta name="description" content="내멋대로78 배드민턴 정기모임 사전 설문 — 이름, 전화번호 뒷 4자리, 성별, 급수(필수) · 오늘의 각오·회비·뒷풀이(선택)">
+<meta name="description" content="테스트 배드민턴 정기모임 사전 설문 — 이름, 전화번호 뒷 4자리, 성별, 급수(필수) · 오늘의 각오·회비·뒷풀이(선택)">
 <meta name="page-version" content="v37">
 <style>
 *,*::before,*::after{box-sizing:border-box}
@@ -373,10 +373,10 @@ h1,p{margin:0}
 
   <header class="hero">
     <div class="hdrow">
-      <span class="badge">🔥 내멋대로78</span>
+      <span class="badge">🔥 테스트</span>
       <a class="livebtn" href="status.html?v=60"><span class="ico" aria-hidden="true">📊</span>실시간 현황</a>
     </div>
-    <h1>내멋대로78 정기모임 사전 설문 🏸</h1>
+    <h1>테스트 정기모임 사전 설문 🏸</h1>
     <p class="sub">🏸 다 함께 신나게 운동해요! · 사전 설문조사</p>
     <svg class="hero-art" viewBox="0 0 96 96" fill="none" aria-hidden="true">
       <circle cx="56" cy="40" r="24" fill="rgba(255,255,255,.16)" stroke="#93c5fd" stroke-width="3.5"/>
@@ -502,7 +502,7 @@ h1,p{margin:0}
 (function(){
 'use strict';
 
-/* 구글 폼 — 내멋대로78 배드민턴 정기모임 사전 설문
+/* 구글 폼 — 테스트 배드민턴 정기모임 사전 설문
    entry 번호는 viewform 의 FB_PUBLIC_LOAD_DATA_ 에서 추출 (질문 순서와 함께 확인):
    v72 — '오늘의 각오' 안내문을 "선택하시면 대진 짤 때 반영해서 짜드릴게요."로 수정했습니다.
    v71 — 4번 오늘의 각오(불끈·힐링)는 '추가 선택 항목'으로 내려 선택으로 바꿨습니다.
@@ -533,7 +533,7 @@ var MEETING_TITLE = '';                 // 기본 모임 이름 (비워 두면 ?
 var TITLE_KEY = 'badminton.matching.survey.title';    // 옛 방식(전체 제목) — 부제목만 뽑아 씁니다
 var SUB_KEY = 'badminton.matching.survey.sub';        // 모임 부제목 (예: 정기모임·송년회)
 var OLD_CLUB = '인강클럽';               // 옛 모임 이름 — 저장돼 있던 값은 새 이름으로 바꿔서 씁니다
-var CLUB_NAME = '내멋대로78';
+var CLUB_NAME = '테스트';
 
 function $(s, r){ return (r || document).querySelector(s); }
 function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -555,7 +555,7 @@ var pick = { gender:'', level:'', intensity:'', dues:'', after:'미정' };
 var sending = false;
 var liveMembers = null;
 
-/* ---------- 모임 부제목 (?sub=) — 제목은 항상 '내멋대로78 {부제목} 사전 설문' ---------- */
+/* ---------- 모임 부제목 (?sub=) — 제목은 항상 '테스트 {부제목} 사전 설문' ---------- */
 function freshClub(s){
   return String(s == null ? '' : s).split(OLD_CLUB).join(CLUB_NAME);
 }
@@ -591,7 +591,7 @@ function applyTitle(){
   var full = CLUB_NAME + (sub ? ' ' + sub : '') + ' 사전 설문';
   var h1 = $('.hero h1');
   if (h1) h1.textContent = full;
-  document.title = '[테스트·일반] ' + full;
+  document.title = '[테스트] ' + (sub ? sub + ' ' : '') + '참가 신청';
 }
 
 /* ---------- 동명이인 이름 다듬기 ---------- */
