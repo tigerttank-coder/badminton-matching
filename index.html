@@ -2005,7 +2005,109 @@ body:not(.qwide) .court.live .wbtn{font-size:var(--wbfs, 13px)}
   body:not(.qwide) .court.live .cn .vs{background:#475569}
 }
 
+/* ===== v79.21 — 🏆 승리 리모컨(remote.html) 원격 승리 접수: 투명한 3×2(위 3 · 아래 3) 6칸 플로팅 레이어 =====
+   사용자 지시: "그냥 1개씩 띄우는 거지. 전체 화면이 뜨는 게 아니고. 6개로"
+   · 바탕(어두운 배경) 없음 · 빈 칸은 아예 그리지 않음(pointer-events:none) → 접수가 있는 **그 코트 자리**에만
+     흰 카드가 뜨고, 나머지 칸은 아래 살아 있는 보드가 그대로 보이고 그대로 눌립니다.
+   · 코트 1→위 왼쪽 · 2→위 가운데 · 3→위 오른쪽 · 4→아래 왼쪽 · 5→아래 가운데 · 6→아래 오른쪽
+   · 카드: 1팀 승리 파랑 #3B82F6 / 2팀 승리 초록 #10B981 테두리 · 흰 바탕 · 진한 그림자
+   · 상단 플로팅 배지 [🔔 승리 접수 N건] = 카드 보이기/숨기기 토글 · 2건 이상이면 [✨ N건 모두 반영] 함께 */
+.wq-layer{
+  position:fixed; inset:0; z-index:60; display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr));
+  gap:14px; padding:14px; background:transparent; pointer-events:none;
+}
+.wq-layer[hidden]{display:none !important}
+.wq-card{
+  pointer-events:auto; min-width:0; min-height:0; overflow:hidden; border-radius:18px; background:#FFFFFF;
+  border:3.5px solid #3B82F6; box-shadow:0 18px 44px -10px rgba(15,23,42,.58), 0 0 0 1.5px rgba(255,255,255,.85);
+  padding:14px 16px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; color:#0F172A;
+  animation:wqin .16s ease-out;
+}
+@keyframes wqin{from{opacity:0; transform:scale(.97)}to{opacity:1; transform:none}}
+.wq-card.wb{border-color:#10B981; box-shadow:0 18px 44px -10px rgba(5,150,105,.5), 0 0 0 1.5px rgba(255,255,255,.85)}
+.wq-ch{display:flex; align-items:center; justify-content:space-between; gap:8px; flex:0 0 auto}
+.wq-cnum{color:#fff; font-size:15px; font-weight:900; padding:3px 12px; border-radius:999px; white-space:nowrap}
+.wq-cnum.k-m{background:#2563EB} .wq-cnum.k-w{background:#DB2777} .wq-cnum.k-x{background:#7C3AED} .wq-cnum.k-e{background:#94A3B8}
+.wq-src{font-size:12.5px; font-weight:800; color:#64748B; white-space:nowrap}
+.wq-mid{display:flex; flex-direction:column; align-items:center; text-align:center; gap:5px; min-height:0; flex:1 1 auto; justify-content:center}
+.wq-tag{font-size:13.5px; font-weight:900; padding:3px 12px; border-radius:999px; white-space:nowrap}
+.wq-tag.a{background:#DBEAFE; color:#1D4ED8}
+.wq-tag.b{background:#D1FAE5; color:#047857}
+.wq-wn{font-size:32px; font-weight:900; letter-spacing:-.8px; color:#0F172A; line-height:1.12; word-break:keep-all; max-width:100%}   /* v79.21 — 승리자 이름만 크게(패배자 이름 줄 없음) */
+.wq-sc{font-size:36px; font-weight:900; font-variant-numeric:tabular-nums; line-height:1.1; padding:4px 20px; border-radius:14px; margin-top:2px; white-space:nowrap}
+.wq-sc.a{background:#EFF6FF; border:2.5px solid #93C5FD; color:#1D4ED8}
+.wq-sc.b{background:#ECFDF5; border:2.5px solid #6EE7B7; color:#047857}
+.wq-sc.none{background:#F1F5F9; border:2px solid #CBD5E1; color:#475569; font-size:17px; padding:10px 16px}
+.wq-warn{display:inline-flex; align-items:center; gap:4px; font-size:12.5px; font-weight:900; color:#92400E; background:#FEF3C7; border:1.5px solid #F59E0B; border-radius:999px; padding:2px 10px; white-space:nowrap}
+.wq-btns{display:grid; grid-template-columns:.78fr 1.62fr; gap:8px; flex:0 0 auto}
+.wq-btn{height:52px; border-radius:14px; font-family:inherit; font-size:18px; font-weight:900; letter-spacing:-.3px; cursor:pointer; display:flex; align-items:center; justify-content:center; white-space:nowrap; padding:0 6px; transition:transform .06s, filter .12s}
+.wq-btn:active{transform:scale(.97)}
+.wq-btn.no{background:#F1F5F9; border:2px solid #CBD5E1; color:#475569; font-size:15px}
+.wq-btn.no:hover{background:#E2E8F0}
+.wq-btn.ok{background:#2563EB; border:0; color:#fff}
+.wq-card.wb .wq-btn.ok{background:#059669}
+.wq-btn.ok:hover{filter:brightness(1.07)}
+.wq-badge-wrap{position:fixed; top:var(--wqTop, 66px); left:50%; transform:translateX(-50%); z-index:66; display:flex; align-items:center; gap:8px; pointer-events:none; max-width:calc(100vw - 16px)}
+.wq-badge-wrap[hidden]{display:none !important}
+.wq-badge-wrap > *{pointer-events:auto}
+.wq-badge{display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg,#F59E0B,#D97706); color:#0F172A; border:0; border-radius:999px; font-family:inherit; font-size:14.5px; font-weight:900; padding:8px 16px; cursor:pointer; box-shadow:0 6px 18px -6px rgba(180,83,9,.6); white-space:nowrap; min-height:38px}
+.wq-badge.off{background:#E2E8F0; color:#334155; box-shadow:0 4px 12px -6px rgba(15,23,42,.4)}
+.wq-allbtn{display:inline-flex; align-items:center; gap:5px; background:#1E293B; color:#FEF3C7; border:1.5px solid #475569; border-radius:999px; font-family:inherit; font-size:13.5px; font-weight:900; padding:8px 14px; cursor:pointer; white-space:nowrap; min-height:38px; box-shadow:0 6px 18px -6px rgba(15,23,42,.5)}
+.wq-allbtn:hover{background:#334155}
+.wq-allbtn[hidden]{display:none !important}
+
+/* ---- v79.21 — 메인 보드 승리 확인 창(.modal.wincf) 안에 승리 점수 드럼롤(.wsp · win-score.css) ----
+   리모컨 없이도 메인 보드에서 바로 [1팀/2팀 승리] → 진 팀 점수만 드럼롤(−5/−1/+1)로 내려 저장 · [점수 없이 승리만] 도 그대로 */
+.modal.confirm-big.wincf.wincf-sc .mhead{padding:12px 24px 8px}
+.modal.confirm-big.wincf.wincf-sc .mhead h2{font-size:25px; letter-spacing:-.8px; padding-right:48px}
+.modal.confirm-big.wincf.wincf-sc .mhead p{font-size:13px; margin-top:2px}
+.modal.confirm-big.wincf.wincf-sc .mbody{padding:8px 22px 6px}
+.modal.confirm-big.wincf.wincf-sc .wcf{gap:6px}
+.modal.confirm-big.wincf.wincf-sc .wsp{--wsp-ih:48px; --wsp-dh:144px; gap:6px}
+.modal.confirm-big.wincf.wincf-sc .wsp-hint{font-size:13px; padding:6px 10px}
+.modal.confirm-big.wincf.wincf-sc .wsp-err{font-size:12.5px; padding:3px 8px; line-height:1.25}
+.modal.confirm-big.wincf.wincf-sc .wcf-meta{font-size:13.5px}
+.modal.confirm-big.wincf.wincf-sc .wcf-note{font-size:13.5px; line-height:1.42}
+.modal.confirm-big.wincf.wincf-sc .wcf-warn{font-size:13.5px; padding:7px 10px}
+.modal.confirm-big.wincf.wincf-sc .mfoot{gap:9px; padding:9px 22px calc(12px + env(safe-area-inset-bottom))}
+.modal.confirm-big.wincf.wincf-sc .mfoot .btn{min-height:52px; font-size:17px; border-radius:13px; padding:0 10px}
+.modal.confirm-big.wincf.wincf-sc .mfoot .btn.winc{grid-column:1 / -1; min-height:46px; font-size:15.5px}
+.modal.confirm-big.wincf.wincf-sc .mfoot .btn.wskip{grid-column:1; background:#FFFFFF; border:2px solid #CBD5E1; color:#475569; font-size:16px; letter-spacing:-.6px}
+.modal.confirm-big.wincf.wincf-sc .mfoot .btn.wskip:hover{border-color:#94A3B8}
+.modal.confirm-big.wincf.wincf-sc .mfoot .btn.winok{grid-column:2; min-height:62px; font-size:21px}
+.modal.confirm-big.wincf.wincf-sc .mfoot .btn.winok:disabled{opacity:.42; cursor:not-allowed; filter:grayscale(.4)}
+@media (max-width:600px){
+  .modal.confirm-big.wincf.wincf-sc{border-radius:16px}
+  .modal.confirm-big.wincf.wincf-sc .mhead{padding:12px 14px 8px}
+  .modal.confirm-big.wincf.wincf-sc .mhead h2{font-size:16.5px; padding-right:40px; letter-spacing:-.6px}
+  .modal.confirm-big.wincf.wincf-sc .mhead p{font-size:11.5px}
+  .modal.confirm-big.wincf.wincf-sc .mbody{padding:8px 10px 6px}
+  .modal.confirm-big.wincf.wincf-sc .wsp{--wsp-ih:42px; --wsp-dh:126px}
+  .modal.confirm-big.wincf.wincf-sc .wsp-hint{font-size:11.5px; padding:5px 8px}
+  .modal.confirm-big.wincf.wincf-sc .wcf-meta{font-size:12.5px}
+  .modal.confirm-big.wincf.wincf-sc .wcf-note, .modal.confirm-big.wincf.wincf-sc .wcf-warn{font-size:12px}
+  .modal.confirm-big.wincf.wincf-sc .mfoot{gap:7px; padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+  .modal.confirm-big.wincf.wincf-sc .mfoot .btn{min-height:44px; font-size:14px; border-radius:11px}
+  .modal.confirm-big.wincf.wincf-sc .mfoot .btn.wskip{grid-column:1 / -1; font-size:14px; min-height:42px}
+  .modal.confirm-big.wincf.wincf-sc .mfoot .btn.winok{grid-column:1 / -1; font-size:17px; min-height:52px}
+  .modal.confirm-big.wincf.wincf-sc .mfoot .btn.winc{grid-column:1 / -1; min-height:42px; font-size:13.5px; padding:0 6px; white-space:normal; line-height:1.15}
+}
+/* 폰(≤760px) — 플로팅 레이어: 접수 카드만 아래쪽에 세로로 쌓아 보여 줌(바탕 없음 · 스크롤) */
+@media (max-width:760px){
+  .wq-layer{display:flex; flex-direction:column; justify-content:flex-end; gap:10px; padding:10px; overflow-y:auto; -webkit-overflow-scrolling:touch}
+  .wq-card{flex:0 0 auto; border-radius:16px; padding:10px 12px; border-width:3px; gap:6px}
+  .wq-wn{font-size:24px}
+  .wq-sc{font-size:28px; padding:2px 16px}
+  .wq-sc.none{font-size:14px; padding:6px 12px}
+  .wq-btn{height:44px; font-size:15.5px; border-radius:12px}
+  .wq-btn.no{font-size:13.5px}
+  .wq-badge{font-size:13px; padding:7px 13px; min-height:34px}
+  .wq-allbtn{font-size:12.5px; padding:7px 12px; min-height:34px}
+}
+
 </style>
+<link rel="stylesheet" href="win-score.css">
 </head>
 <body>
 
@@ -2146,10 +2248,18 @@ body:not(.qwide) .court.live .wbtn{font-size:var(--wbfs, 13px)}
 </div>
 <button class="pausechip readychip" id="readyChip" type="button" hidden><span aria-hidden="true">🏸</span> 준비 완료 · 창 열기</button>
 
+<!-- v79.21 — 승리 리모컨 원격 접수: 투명한 3×2 6칸 플로팅 레이어(접수 있는 코트 자리만 카드 · 빈 칸은 아래 보드가 그대로 눌림) + 상단 배지 -->
+<div class="wq-layer" id="wqLayer" hidden aria-live="polite"></div>
+<div class="wq-badge-wrap" id="wqBadgeWrap" hidden>
+  <button type="button" class="wq-badge" id="wqBadge" aria-pressed="false" title="누르면 승리 접수 카드를 잠시 숨깁니다(아래 보드 보기)">🔔 승리 접수 <span id="wqBadgeN">0</span>건</button>
+  <button type="button" class="wq-allbtn" id="wqAllBtn" hidden>✨ <span id="wqAllN">0</span>건 모두 반영</button>
+</div>
+
 <div id="modalRoot"></div>
 
 <noscript><p style="padding:20px">이 화면은 스크립트가 필요합니다.</p></noscript>
 
+<script src="win-score.js"></script>
 <script>
 (function(){
 'use strict';
@@ -2685,6 +2795,8 @@ function wipeBoardKeepSettings(){
   clearRewardsArchive();
   saveWinMirror();
   clearWinArchive();
+  /* v79.21 — 원격 승리 접수 카드·최근 기록도 함께 비움 */
+  winqItems = []; winqSeenIds = {}; winqAcked = {}; winqRecentLog = []; winqHidden = false;
 }
 /* 서버가 이 기기보다 새로 초기화됨 — 옛 기록을 서버로 올리지 않고 이 기기도 빈 상태로 맞춘다 */
 function adoptServerReset(resetAt, data, opt){
@@ -2849,6 +2961,364 @@ function syncTick(){
 }
 /* 처음 열 때 이 기기에 사람이 없으면 공유 저장소의 마지막 모임을 이어받습니다 */
 function syncPullEmpty(){ pullFromServer({}); }
+
+/* ===== v79.21 — 🏆 승리 리모컨(remote.html) 원격 승리 접수 큐(winq) =====
+   · 승리 리모컨은 전체 보드를 덮어쓰지 않고 [action:'winq_add', item] 신호만 공유 저장소의 대기 큐에 쌓습니다.
+   · 이 보드는 4초마다 SYNC_URL?type=winq 로 대기 큐를 읽어 — 접수가 있는 '그 코트 자리'에만
+     투명한 3×2(위 3 · 아래 3) 플로팅 카드를 띄웁니다(빈 칸은 보이지 않고 아래 보드가 그대로 눌려요).
+   · [✅ 확인 반영] → 기존 endCourt(idx, winner, score) 재사용(history·winStats·undo 그대로) + winq_ack.
+   · 예전 Code.gs 는 type=winq 를 무시하고 전체 현황을 돌려주므로 winq:true 가 없으면 조용히 무시합니다(콘솔 에러 0). */
+var WINQ_POLL_MS = 4000;
+var winqItems = [];         // 서버가 돌려준 승리 접수 대기 큐
+var winqSeenIds = {};       // 이 화면에서 이미 본 접수 id — 새 id 가 오면 숨김을 풀고 다시 보여 줌
+var winqAcked = {};         // 처리(ack)한 id → 시각 · 서버 반영이 늦게 와도 카드가 다시 뜨지 않게
+var winqHidden = false;     // 배지로 카드 숨김
+var winqPollBusy = false;
+var winqBusy = false;       // 반영/반려 처리 중 중복 클릭 방지
+var winqRecentLog = [];     // 최근 반영 기록(메모리, 최대 12건) — 통계 창에 최근 3건 표시 · 전체 초기화 때 비움
+var winqServerLegacy = false;
+var winqLastPollAt = 0;
+var winqLastSig = '';
+
+function winqValidItem(it){
+  if (!it || typeof it !== 'object') return false;
+  var c = parseInt(it.court, 10);
+  return !!it.id && c >= 1 && c <= 12 && Number(it.startedAt) > 0 && (it.winner === 'A' || it.winner === 'B');
+}
+function winqPost(obj){
+  var url = syncUrlNow();
+  if (!url) return Promise.resolve(false);
+  return fetch(url, { method:'POST', mode:'no-cors', cache:'no-store',
+                      headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(obj) })
+    .then(function(){ return true; }).catch(function(){ return false; });
+}
+function winqRel(ms){
+  var d = now() - (parseInt(ms, 10) || 0);
+  if (d < 5000) return '방금';
+  if (d < 60000) return Math.floor(d / 1000) + '초 전';
+  if (d < 3600000) return Math.floor(d / 60000) + '분 전';
+  return Math.floor(d / 3600000) + '시간 전';
+}
+function winqSrcLabel(src){
+  if (src === 'left') return '좌측 탭';
+  if (src === 'right') return '우측 탭';
+  if (src === 'main') return '중앙 보드';
+  return '리모컨';
+}
+function winqCourtLive(it){
+  var idx = parseInt(it.court, 10) - 1;
+  var mt = state && state.courts ? state.courts[idx] : null;
+  return !!(mt && mt.teamA && mt.teamB && Number(mt.startedAt) === Number(it.startedAt));
+}
+function winqNamesOf(it, win){
+  var arr = win ? it.winNames : it.loseNames;
+  if (Array.isArray(arr) && arr.length) return arr.map(function(x){ return String(x || '?'); });
+  var idx = parseInt(it.court, 10) - 1;
+  var mt = state && state.courts ? state.courts[idx] : null;
+  if (!mt || !mt.teamA || !mt.teamB) return ['?', '?'];
+  var ids = it.winner === 'A' ? (win ? mt.teamA : mt.teamB) : (win ? mt.teamB : mt.teamA);
+  return ids.map(function(id){ return P(id) ? P(id).name : '?'; });
+}
+function winqKind(it){
+  var ev = String(it.event || '');
+  if (ev === '남복') return { cls:'k-m', label:'남복' };
+  if (ev === '여복') return { cls:'k-w', label:'여복' };
+  if (ev === '혼복') return { cls:'k-x', label:'혼복' };
+  if (ev === '이벤트' || ev === '⚡ 이벤트' || ev === '이벤트 경기') return { cls:'k-e', label:'⚡ 이벤트' };
+  var idx = parseInt(it.court, 10) - 1;
+  var mt = state && state.courts ? state.courts[idx] : null;
+  if (mt && mt.teamA && mt.teamB && Number(mt.startedAt) === Number(it.startedAt)){
+    var k = evKindOfIds(mt.teamA, mt.teamB);
+    if (k === 'm') return { cls:'k-m', label:'남복' };
+    if (k === 'f') return { cls:'k-w', label:'여복' };
+    if (k === 'x') return { cls:'k-x', label:'혼복' };
+  }
+  return { cls:'k-e', label:'경기' };
+}
+/* 코트 1→칸1(위 왼쪽) · 2→칸2 · 3→칸3 · 4→칸4(아래 왼쪽) · 5→칸5 · 6→칸6 · 7면 이상은 6칸을 돌아가며 */
+function winqSlotOf(court){ return ((Math.max(1, parseInt(court, 10) || 1) - 1) % 6) + 1; }
+function updateWqTop(){
+  var top = document.querySelector('header.top');
+  var h = top ? top.getBoundingClientRect().height : 60;
+  document.documentElement.style.setProperty('--wqTop', Math.round(h + 6) + 'px');
+}
+function winqStatsNoteHTML(){
+  if (!winqRecentLog.length) return '<p class="note" style="margin:0">🏆 승리 리모컨(원격)으로 반영된 승리 접수 기록이 아직 없어요.</p>';
+  var items = winqRecentLog.slice(0, 3).map(function(x){
+    var d = new Date(x.at);
+    var hh = (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+    return hh + ' 코트 ' + x.court + ' · ' + esc(x.names) + ' (' + esc(x.score) + ')';
+  }).join(' / ');
+  return '<p class="note" style="margin:0">🏆 최근 원격 승리 접수 반영 — ' + items + '</p>';
+}
+
+/* 상단 배지 자리 — 카드가 없는 빈 칸(우선 위 오른쪽 → 위 가운데 → 아래 가운데 → 아래 오른쪽 → 위 왼쪽 → 아래 왼쪽) 위쪽 가운데에 띄워
+   어떤 카드도 가리지 않게 합니다. 6칸이 모두 차면 맨 위 가운데. 폰(≤760px)은 CSS 기본 자리(헤더 바로 아래 가운데). */
+function placeWqBadge(bySlot){
+  var wrap = $('#wqBadgeWrap');
+  if (!wrap) return;
+  if (window.innerWidth <= 760){
+    wrap.style.left = ''; wrap.style.top = ''; wrap.style.transform = '';
+    return;
+  }
+  var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  var pad = 14, gap = 14;
+  var cw = (vw - 2 * pad - 2 * gap) / 3, chh = (vh - 2 * pad - gap) / 2;
+  var order = [3, 2, 5, 6, 1, 4];
+  var pick = 0;
+  for (var i = 0; i < order.length; i++){ if (!bySlot[order[i]]){ pick = order[i]; break; } }
+  if (pick){
+    var r = Math.floor((pick - 1) / 3), c = (pick - 1) % 3;
+    wrap.style.left = Math.round(pad + c * (cw + gap) + cw / 2) + 'px';
+    wrap.style.top = Math.round(pad + r * (chh + gap) + 12) + 'px';
+  } else {
+    wrap.style.left = '50%';
+    wrap.style.top = (pad + 12) + 'px';
+  }
+  wrap.style.transform = 'translateX(-50%)';
+}
+
+/* 플로팅 카드 + 상단 배지 그리기 — 접수가 있는 칸에만 카드(빈 칸은 아무것도 없음 · pointer-events:none) */
+function renderWinq(){
+  var layer = $('#wqLayer'), wrap = $('#wqBadgeWrap');
+  if (!layer || !wrap) return;
+  try { updateWqTop(); } catch(e){}
+  var items = winqItems.filter(winqValidItem);
+  var n = items.length;
+  var badge = $('#wqBadge'), allBtn = $('#wqAllBtn');
+  if (!n){
+    wrap.hidden = true;
+    layer.hidden = true;
+    layer.innerHTML = '';
+    winqLastSig = '';
+    return;
+  }
+  wrap.hidden = false;
+  badge.classList.toggle('off', winqHidden);
+  badge.setAttribute('aria-pressed', winqHidden ? 'true' : 'false');
+  badge.title = winqHidden ? '누르면 승리 접수 카드를 다시 보여 줍니다' : '누르면 승리 접수 카드를 잠시 숨깁니다(아래 보드 보기)';
+  badge.innerHTML = winqHidden
+    ? '🙈 승리 접수 <span id="wqBadgeN">' + n + '</span>건 · 카드 숨김'
+    : '🔔 승리 접수 <span id="wqBadgeN">' + n + '</span>건';
+  allBtn.hidden = n < 2;
+  $('#wqAllN').textContent = String(n);
+  if (winqHidden){
+    layer.hidden = true;
+    layer.innerHTML = '';
+    winqLastSig = '';
+    return;
+  }
+  /* 같은 칸(코트)에 여러 건이면 가장 최근 것 하나만 카드로 — 나머지는 [모두 반영]에서 차례로 처리 */
+  var bySlot = {};
+  items.forEach(function(it){
+    var s = winqSlotOf(it.court);
+    if (!bySlot[s] || (parseInt(it.at, 10) || 0) > (parseInt(bySlot[s].at, 10) || 0)) bySlot[s] = it;
+  });
+  var order = Object.keys(bySlot).map(Number).sort(function(a, b){ return a - b; });
+  try { placeWqBadge(bySlot); } catch(e){}
+  var sig = JSON.stringify(order.map(function(s){
+    var it = bySlot[s];
+    return [s, it.id, winqCourtLive(it), winqNamesOf(it, true).join('|'),
+            winqKind(it).label, !!it.scoreProvided, it.winScore, it.loseScore];
+  }));
+  if (sig === winqLastSig && !layer.hidden) return;
+  winqLastSig = sig;
+  var html = '';
+  order.forEach(function(s){
+    var it = bySlot[s];
+    var idx = parseInt(it.court, 10);
+    var live = winqCourtLive(it);
+    var wb = it.winner === 'B';
+    var kind = winqKind(it);
+    var wNames = winqNamesOf(it, true);   /* v79.21 — 승리자 이름만 표시(패배자 이름은 화면에 다시 보여 주지 않음) */
+    var scoreProvided = it.scoreProvided === true && it.winScore != null && it.loseScore != null;
+    var scTxt = scoreProvided ? (parseInt(it.winScore, 10) + ' : ' + parseInt(it.loseScore, 10)) : '점수 미입력 (승패만)';
+    var tooShort = (now() - Number(it.startedAt)) < (MIN_GAME_SEC * 1000);
+    var r = Math.floor((s - 1) / 3) + 1, c = ((s - 1) % 3) + 1;
+    html += '<div class="wq-card' + (wb ? ' wb' : '') + '" style="grid-row:' + r + ';grid-column:' + c + '" data-wqcourt="' + idx + '" data-wqid="' + esc(it.id) + '">' +
+      '<div class="wq-ch">' +
+        '<span class="wq-cnum ' + kind.cls + '">코트 ' + idx + ' · ' + esc(kind.label) + '</span>' +
+        '<span class="wq-src" data-wq-at="' + (parseInt(it.at, 10) || 0) + '" data-wq-src="' + esc(it.source || 'remote') + '">' + esc(winqRel(it.at) + ' · ' + winqSrcLabel(it.source)) + '</span>' +
+      '</div>' +
+      '<div class="wq-mid">' +
+        '<span class="wq-tag ' + (wb ? 'b' : 'a') + '">🏆 ' + (wb ? '2팀' : '1팀') + ' 승리</span>' +
+        '<div class="wq-wn">' + esc(wNames.join(' · ')) + '</div>' +
+        '<div class="wq-sc ' + (scoreProvided ? (wb ? 'b' : 'a') : 'none') + '">' + esc(scTxt) + '</div>' +
+        (tooShort ? '<span class="wq-warn">⚠️ 5분 미만</span>' : '') +
+        (!live ? '<span class="wq-warn">⚠️ 코트 경기가 이미 바뀜 — 확인하면 정리만 해요</span>' : '') +
+      '</div>' +
+      '<div class="wq-btns">' +
+        '<button type="button" class="wq-btn no" data-wqact="reject" data-wqid="' + esc(it.id) + '">✕ 반려</button>' +
+        '<button type="button" class="wq-btn ok" data-wqact="approve" data-wqid="' + esc(it.id) + '">✅ 확인 반영</button>' +
+      '</div>' +
+    '</div>';
+  });
+  layer.innerHTML = html;
+  layer.hidden = false;
+}
+function tickWinqRel(){
+  var els = document.querySelectorAll('#wqLayer .wq-src[data-wq-at]');
+  for (var i = 0; i < els.length; i++){
+    var el = els[i];
+    el.textContent = winqRel(parseInt(el.getAttribute('data-wq-at'), 10)) + ' · ' + winqSrcLabel(el.getAttribute('data-wq-src'));
+  }
+}
+function applyWinqItems(items){
+  var t = now();
+  var filtered = [];
+  items.forEach(function(it){
+    if (!winqValidItem(it)) return;
+    if (winqAcked[it.id]){
+      if (t - winqAcked[it.id] < 60000) return;   // ack 직후 서버가 아직 지우기 전 — 카드가 되살아나지 않게
+      delete winqAcked[it.id];
+    }
+    filtered.push(it);
+  });
+  /* 서버 목록에서 이미 사라진 처리 id 는 정리 */
+  Object.keys(winqAcked).forEach(function(id){
+    if (!items.some(function(it){ return it && it.id === id; })) delete winqAcked[id];
+  });
+  var hasNew = false;
+  filtered.forEach(function(it){
+    if (!winqSeenIds[it.id]){ winqSeenIds[it.id] = 1; hasNew = true; }
+  });
+  winqItems = filtered;
+  if (hasNew) winqHidden = false;   // 새 접수가 오면 숨김을 풀고 카드를 다시 보여 줌
+  if (!filtered.length) winqHidden = false;
+  renderWinq();
+}
+function pollWinqQueue(){
+  if (winqPollBusy) return;
+  var url = syncUrlNow();
+  if (!url || document.hidden) return;
+  winqPollBusy = true;
+  winqLastPollAt = now();
+  var cbName = 'bmWq' + Math.random().toString(36).slice(2);
+  var s = document.createElement('script');
+  var finished = false;
+  var finish = function(data){
+    if (finished) return; finished = true;
+    winqPollBusy = false;
+    try { delete window[cbName]; } catch(e){ window[cbName] = undefined; }
+    if (s.parentNode) s.parentNode.removeChild(s);
+    if (data && data.winq === true){
+      winqServerLegacy = false;
+      applyWinqItems(Array.isArray(data.items) ? data.items : []);
+    } else if (data && (data.v || data.courts || data.empty !== undefined)){
+      /* 예전 Code.gs — type=winq 를 무시하고 전체 현황(winq:true 없음)을 돌려줌. 조용히 무시(콘솔 에러 0) */
+      winqServerLegacy = true;
+    }
+  };
+  window[cbName] = function(data){ finish(data || null); };
+  s.onerror = function(){ finish(null); };
+  s.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 'type=winq&callback=' + cbName + '&t=' + Date.now();
+  document.head.appendChild(s);
+  setTimeout(function(){ finish(null); }, 8000);
+}
+function winqDoneAck(ids, msg, kind){
+  var t = now();
+  ids.forEach(function(id){ winqAcked[id] = t; });
+  winqItems = winqItems.filter(function(it){ return ids.indexOf(it.id) < 0; });
+  winqPost({ action:'winq_ack', ids: ids });
+  renderWinq();
+  if (msg) toast(msg, { kind: (kind === 'warn' || kind === 'err') ? kind : 'ok', ms: 3200 });
+  setTimeout(pollWinqQueue, 500);
+}
+function winqDoReject(id){
+  var it = null;
+  for (var i = 0; i < winqItems.length; i++) if (winqItems[i].id === id){ it = winqItems[i]; break; }
+  if (!it) return;
+  winqDoneAck([id], '코트 ' + parseInt(it.court, 10) + ' 승리 접수를 반려했어요', 'warn');
+}
+/* 접수 1건을 승리로 반영 — 기존 endCourt(idx, winner, score) 재사용(history·winStats·undo 그대로) */
+function winqApproveOne(it){
+  var idx = parseInt(it.court, 10) - 1;
+  var mt = state.courts[idx];
+  var wIds = it.winner === 'B' ? mt.teamB : mt.teamA;
+  var wNames = (Array.isArray(it.winNames) && it.winNames.length) ? it.winNames : wIds.map(function(id){ return P(id) ? P(id).name : '?'; });
+  var tooShort = (now() - Number(it.startedAt)) < (MIN_GAME_SEC * 1000);
+  var scoreProvided = it.scoreProvided === true && it.winScore != null && it.loseScore != null;
+  var score = {
+    targetScore: parseInt(it.targetScore, 10) || (state.gamePoint === 21 ? 21 : 25),
+    scoreProvided: scoreProvided,
+    winScore: scoreProvided ? parseInt(it.winScore, 10) : null,
+    loseScore: scoreProvided ? parseInt(it.loseScore, 10) : null
+  };
+  endCourt(idx, it.winner === 'B' ? 'B' : 'A', score);
+  if (scoreProvided && !tooShort){
+    winqRecentLog.unshift({ at: now(), court: idx + 1, names: wNames.join(' · '),
+                            score: score.winScore + ' : ' + score.loseScore, winner: it.winner });
+    if (winqRecentLog.length > 12) winqRecentLog.length = 12;
+  }
+  return { tooShort: tooShort, scoreProvided: scoreProvided && !tooShort, names: wNames.join(' · ') };
+}
+function winqDoApprove(id){
+  if (winqBusy) return;
+  var it = null;
+  for (var i = 0; i < winqItems.length; i++) if (winqItems[i].id === id){ it = winqItems[i]; break; }
+  if (!it) return;
+  var courtN = parseInt(it.court, 10);
+  if (!winqCourtLive(it)){
+    /* 이미 다른 경기로 바뀐 코트 — 승패·통계는 건드리지 않고 접수만 정리 */
+    winqDoneAck([id], '코트 ' + courtN + ' 경기가 이미 변경돼 접수를 정리했어요', 'warn');
+    return;
+  }
+  var tooShort = (now() - Number(it.startedAt)) < (MIN_GAME_SEC * 1000);
+  var go = function(){
+    winqBusy = true;
+    var r = winqApproveOne(it);
+    winqBusy = false;
+    var msg = r.tooShort
+      ? '코트 ' + courtN + ' · 5분 미만 접수 정리 완료 (승패·게임수 미반영)'
+      : '✅ 코트 ' + courtN + ' · ' + r.names + ' 승리 반영' + (r.scoreProvided ? ' (' + parseInt(it.winScore, 10) + ' : ' + parseInt(it.loseScore, 10) + ')' : ' (점수 없음)');
+    winqDoneAck([id], msg, r.tooShort ? 'warn' : 'ok');
+    try { publishLive(true); } catch(e){}   // 코트 종료·기록을 서버로 바로 올림
+  };
+  if (tooShort){
+    askConfirm({
+      title:'⏱ 5분 미만 경기예요',
+      body:'코트 ' + courtN + ' 경기는 아직 <b>5분이 지나지 않았어요</b>.<br>반영하면 <b>승패·게임 수에 기록되지 않고</b> 경기만 정리돼요(실수 투입 취소와 같음).<br>그래도 반영할까요?',
+      ok:'그래도 반영'
+    }).then(function(yes){ if (yes) go(); });
+  } else go();
+}
+function winqApproveAll(){
+  if (winqBusy) return;
+  var items = winqItems.filter(winqValidItem).slice().sort(function(a, b){ return (parseInt(a.at, 10) || 0) - (parseInt(b.at, 10) || 0); });
+  if (!items.length) return;
+  var live = items.filter(winqCourtLive);
+  var shortN = live.filter(function(it){ return (now() - Number(it.startedAt)) < (MIN_GAME_SEC * 1000); }).length;
+  var go = function(){
+    winqBusy = true;
+    var ackIds = [], okN = 0, staleN = 0, shortDone = 0, scoredN = 0;
+    items.forEach(function(it){
+      ackIds.push(it.id);
+      if (!winqCourtLive(it)){ staleN++; return; }
+      var r = winqApproveOne(it);
+      okN++;
+      if (r.tooShort) shortDone++;
+      if (r.scoreProvided) scoredN++;
+    });
+    var t = now();
+    ackIds.forEach(function(id){ winqAcked[id] = t; });
+    winqItems = winqItems.filter(function(it){ return ackIds.indexOf(it.id) < 0; });
+    winqPost({ action:'winq_ack', ids: ackIds });
+    winqBusy = false;
+    render();
+    renderWinq();
+    try { publishLive(true); } catch(e){}   // 상태는 마지막에 한 번만 서버로 올림
+    toast('✨ ' + okN + '건 반영' + (scoredN ? ' · 점수 ' + scoredN + '건 저장' : '') + (shortDone ? ' · 5분 미만 ' + shortDone + '건 정리' : '') + (staleN ? ' · 이미 바뀐 코트 ' + staleN + '건 정리' : ''),
+          { kind:'ok', ms: 3600 });
+    setTimeout(pollWinqQueue, 500);
+  };
+  if (shortN){
+    askConfirm({
+      title:'⏱ 5분 미만 경기가 ' + shortN + '건 있어요',
+      body:'5분이 지나지 않은 경기는 <b>승패·게임 수에 기록되지 않고</b> 경기만 정리돼요.<br>나머지 ' + (live.length - shortN) + '건은 승리로 반영합니다. 계속할까요?',
+      ok:'모두 반영'
+    }).then(function(yes){ if (yes) go(); });
+  } else go();
+}
 /* 전체 휴식 상태 정리 — 알 수 없는 값은 버리고, 이미 사라진 대기열 id는 허용 목록에서 뺀다 */
 function normPause(p, queue){
   if (!p || typeof p !== 'object') return null;
@@ -2999,6 +3469,7 @@ function undoLast(){
   if (!s){ toast('되돌릴 기록이 없어요.', {kind:'warn'}); return; }
   clearSeqFill();   /* v58 — 되돌리면 순차 투입 예약도 함께 버린다 */
   state = normalize(JSON.parse(s));
+  winqRecentLog = [];   /* v79.21 — 되돌리면 원격 접수 최근 기록도 비움 */
   rebuildIndex();
   clearSel();
   save(); render();
@@ -3126,6 +3597,7 @@ function render(){
   renderFeed();
   renderSelection();
   syncControls();
+  try { renderWinq(); } catch(e){}   /* v79.21 — 원격 승리 접수 카드/배지 */
 }
 
 function renderCourts(){
@@ -4393,9 +4865,10 @@ function finishAutoOperate(){
 }
 
 /* 경기 종료 — 잘못 투입해 바로 내린 경기는 게임 수에 넣지 않는다(5분 미만)
-   v79.18 — winner: 'A'|'B'(승리팀 저장) | null(승패 없이 종료). 5분 미만(tooShort)은 winner 없이 short 로만 기록(승률 분모 제외) */
+   v79.18 — winner: 'A'|'B'(승리팀 저장) | null(승패 없이 종료). 5분 미만(tooShort)은 winner 없이 short 로만 기록(승률 분모 제외)
+   v79.21 — score(선택): { targetScore, winScore, loseScore, scoreProvided } — 승리 점수도 history에 함께 저장(리모컨 확인 반영·메인 보드 승리 확인 창 공용) */
 var MIN_GAME_SEC = 300;          // 경기 경과 5분(300초) 이상일 때만 게임 수 +1
-function endCourt(idx, winner){
+function endCourt(idx, winner, score){
   var m = state.courts[idx];
   if (!m) return;
   pushUndo();
@@ -4418,11 +4891,17 @@ function endCourt(idx, winner){
     p.recent = [{ partner: mates.filter(function(x){ return x !== id; })[0], opps: opps.slice(), at: t }]
       .concat(p.recent || []).slice(0, 3);
   });
+  /* v79.21 — 승리 점수(있으면) — 옛 기록과 100% 호환: 새 필드가 없는 옛 history 항목은 그대로 동작 */
+  var scProvided = !!(winSide && score && score.scoreProvided && score.winScore != null && score.loseScore != null);
+  var scTarget = (winSide && score) ? (parseInt(score.targetScore, 10) || (state.gamePoint === 21 ? 21 : 25)) : null;
+  var scWin = scProvided ? (parseInt(score.winScore, 10) || 0) : null;
+  var scLose = scProvided ? (parseInt(score.loseScore, 10) || 0) : null;
   state.history.push({
     id: uid('h'), court: idx+1, at: t, event: !!m.event, counted: counted,
     short: tooShort, elapsedSec: elapsedSec,
     teamA: m.teamA.slice(), teamB: m.teamB.slice(), startedAt: m.startedAt,
-    winner: winSide   /* v79.18 — 'A'(1팀 승) · 'B'(2팀 승) · null(승패 없이 종료·5분 미만 취소) */
+    winner: winSide,   /* v79.18 — 'A'(1팀 승) · 'B'(2팀 승) · null(승패 없이 종료·5분 미만 취소) */
+    scoreProvided: scProvided, targetScore: scTarget, winScore: scWin, loseScore: scLose   /* v79.21 — 승리 점수 */
   });
   if (state.history.length > 200) state.history = state.history.slice(-200);
   state.courts[idx] = null;
@@ -4452,7 +4931,8 @@ function endCourt(idx, winner){
   save(); render();
   if (winSide){
     var wn = (winSide === 'A' ? m.teamA : m.teamB).map(function(id){ var pp = P(id); return pp ? pp.name : '?'; }).join(' · ');
-    toast('🏆 ' + (winSide === 'A' ? '1팀' : '2팀') + ' 승리 저장 — ' + wn + ' (+1승)', { kind:'ok', ms:2800 });
+    var scT = scProvided ? ' (' + scWin + ' : ' + scLose + ')' : '';
+    toast('🏆 ' + (winSide === 'A' ? '1팀' : '2팀') + ' 승리 저장' + scT + ' — ' + wn + ' (+1승)', { kind:'ok', ms:2800 });
   }
   if (autoDone){
     toast('자동대진이 완료되었습니다.', { kind:'ok', ms:4000 });
@@ -4460,21 +4940,27 @@ function endCourt(idx, winner){
   }
 }
 
-/* v79.18 — [🏆 1팀 승리] / [🏆 2팀 승리] → 승리 축하 큰 확인 창(.modal.wincf)
-   · 🎉 확인 (승리 저장) → endCourt(idx, side): 이긴 팀 2명 +1승 · 진 팀 2명 +1패(history.winner) + 코트 종료·대기열 투입은 기존 흐름 그대로
-   · 승패 없이 종료 → endCourt(idx, null): 승률 분모에서 제외
-   · 닫기 (계속 경기) → 아무것도 바꾸지 않고 닫음
-   · 5분 미만 경기면 기존처럼 [경기 취소 (승패·게임수 미반영)] 버튼을 함께 두고, 승리 저장도 게임수·승패 기록에 들어가지 않는다(short) */
+/* v79.21 — [🏆 1팀 승리] / [🏆 2팀 승리] → 승리 축하 큰 확인 창(.modal.wincf) + 승리 점수 드럼롤(.wsp)
+   · 리모컨(remote.html) 없이 메인 보드에서만 눌러도 똑같이 점수를 골라 저장합니다 — Code.gs 재배포와 무관하게 100% 동작.
+   · 제목 🎉 이름1 · 이름2님 승리 축하합니다! (1팀 파랑 / 2팀 초록 그대로)
+   · 한게임점수(state.gamePoint 25·21)에 맞춰 처음엔 25 : 25 (또는 21 : 21)로 열림 · 이긴 팀은 기준 점수 고정(🔒)
+   · 진 팀 점수만 드럼롤(스크롤 스냅) 또는 −5 / −1 / +1 로 내림 · 같으면 [🎉 확인] 비활성 + '진 팀 점수를 내려 주세요'
+   · [🎉 확인 (25 : 19 저장)] → endCourt(idx, side, {targetScore, winScore, loseScore, scoreProvided:true})
+   · [점수 없이 승리만] → endCourt(idx, side, {…scoreProvided:false}) — 진 팀 점수를 안 내려도 바로 승리 저장
+   · [닫기 (계속 경기)] · [승패 없이 종료] · 5분 미만이면 [경기 취소 (승패·게임수 미반영)] 기존 그대로 유지 */
 function confirmWinCourt(idx, side){
   var m = state.courts[idx];
   if (!m) return;
   var winSide = side === 'B' ? 'B' : 'A';
   var nm = function(ids){ return ids.map(function(id){ return esc(P(id) ? P(id).name : '?'); }).join(' · '); };
+  var rawNm = function(ids){ return ids.map(function(id){ return P(id) ? P(id).name : '?'; }); };
   var winIds = winSide === 'A' ? m.teamA : m.teamB;
   var loseIds = winSide === 'A' ? m.teamB : m.teamA;
   var winNames = nm(winIds), loseNames = nm(loseIds);
+  var winNameArr = rawNm(winIds), loseNameArr = rawNm(loseIds);
   var winTag = winSide === 'A' ? '1팀' : '2팀';
   var loseTag = winSide === 'A' ? '2팀' : '1팀';
+  var target = state.gamePoint === 21 ? 21 : 25;   /* v79.21 — 한게임점수(25·21) 그대로 기준 점수 */
   var elapsedSec = Math.max(0, Math.floor((now() - (m.startedAt || now())) / 1000));
   var tooShort = elapsedSec < MIN_GAME_SEC;
   var rsvNext = courtReservationAt(idx);
@@ -4488,41 +4974,51 @@ function confirmWinCourt(idx, side){
           : '종료하면 이 4명은 대기 명단으로 돌아가요.')));
   var html =
     '<div class="wcf">' +
-      '<div class="wcf-teams">' +
-        '<div class="wcf-t ' + (winSide === 'A' ? 'wa' : 'lose') + '">' +
-          '<div class="wcf-tag">1팀 · ' + (winSide === 'A' ? '🏆 승리' : '패배') + '</div>' +
-          '<div class="wcf-nm">' + nm(m.teamA) + '</div>' +
-          '<div class="wcf-pill">' + (winSide === 'A' ? '+1승' : '+1패') + '</div>' +
-        '</div>' +
-        '<div class="wcf-vs">VS</div>' +
-        '<div class="wcf-t ' + (winSide === 'B' ? 'wb' : 'lose') + '">' +
-          '<div class="wcf-tag">2팀 · ' + (winSide === 'B' ? '🏆 승리' : '패배') + '</div>' +
-          '<div class="wcf-nm">' + nm(m.teamB) + '</div>' +
-          '<div class="wcf-pill">' + (winSide === 'B' ? '+1승' : '+1패') + '</div>' +
-        '</div>' +
-      '</div>' +
+      '<div id="wcfScore"></div>' +   /* v79.21 — 승리 점수 드럼롤(WinScorePicker)이 여기에 붙습니다 */
       '<div class="wcf-meta">' +
         '<span>⏱ 경과 <b>' + fmtElapsed(elapsedSec * 1000) + '</b></span>' +
         '<span>' + (m.countGame === false ? '게임 수 제외' : (tooShort ? '5분 미만' : '게임 수 +1')) + '</span>' +
+        '<span>기준 점수 <b>' + target + '점</b></span>' +
         (m.event ? '<span>⚡ 이벤트 경기</span>' : '') +
         (rsvNext ? '<span>⚡ 이벤트 예약 있음</span>' : '') +
       '</div>' +
       (tooShort
         ? '<div class="wcf-warn">⏱ 5분 미만 경기예요 — 승리 저장을 눌러도 <b>게임 수·승패 기록에 들어가지 않아요</b>.<br>실수로 투입한 경기라면 [경기 취소 (승패·게임수 미반영)]로 깔끔하게 되돌리세요.</div>'
-        : '<p class="wcf-note">확인하면 <b>' + winTag + ' ' + winNames + '</b> 두 명은 <b>+1승</b> · <b>' + loseTag + ' ' + loseNames + '</b> 두 명은 <b>+1패</b>로 기록되고 경기가 종료돼요.<br>' + nextNote + '</p>') +
+        : '<p class="wcf-note">확인하면 <b>' + winTag + ' ' + winNames + '</b> 두 명은 <b>+1승</b> · 상대 <b>' + loseTag + '</b> 두 명은 <b>+1패</b>로 기록되고 경기가 종료돼요.<br>진 팀 점수를 내리면 그 점수까지 저장되고, [점수 없이 승리만]은 승패만 저장해요.<br>' + nextNote + '</p>') +
     '</div>';
+  var picker = null;
   var actions = [
     { label:'닫기 (계속 경기)', kind:'ghost', onClick:function(c){ c(); } },
     { label:'승패 없이 종료', kind:'ghost', onClick:function(c){ c(); endCourt(idx, null); } }
   ];
   if (tooShort) actions.push({ label:'경기 취소 (승패·게임수 미반영)', kind:'winc', onClick:function(c){ c(); endCourt(idx, null); } });
-  actions.push({ label:'🎉 확인 (승리 저장)', kind:'winok', onClick:function(c){ c(); endCourt(idx, winSide); } });
-  openModal({
+  actions.push({ label:'점수 없이 승리만', kind:'wskip', onClick:function(c){
+    c();
+    endCourt(idx, winSide, { targetScore: target, winScore: null, loseScore: null, scoreProvided: false });
+  } });
+  actions.push({ label:'🎉 확인 (' + target + ' : ' + target + ' 저장)', kind:'winok', disabled:true, onClick:function(c){
+    if (!picker || picker.getLoser() >= target) return;
+    var ls = picker.getLoser();
+    c();
+    endCourt(idx, winSide, { targetScore: target, winScore: target, loseScore: ls, scoreProvided: true });
+  } });
+  var modal = openModal({
     title:'🎉 ' + winNames + '님 승리 축하합니다!',
     sub:(idx+1) + '번 코트 · ' + winTag + ' 승리 저장',
-    big:true, cls:'wincf ' + (winSide === 'A' ? 'wa' : 'wb'),
-    body:html, actions:actions
+    big:true, cls:'wincf wincf-sc ' + (winSide === 'A' ? 'wa' : 'wb'),
+    body:html, actions:actions,
+    onClose: function(){ if (picker){ try { picker.destroy(); } catch(e){} } picker = null; }
   });
+  picker = window.WinScorePicker.mount($('#wcfScore', modal.body), {
+    target: target, winSide: winSide, winNames: winNameArr, loseNames: loseNameArr
+  });
+  var okBtn = modal.foot.querySelector('.btn.winok');
+  if (picker && okBtn){
+    picker.onChange(function(loser, equal){
+      okBtn.disabled = equal;
+      okBtn.textContent = '🎉 확인 (' + target + ' : ' + loser + ' 저장)';
+    });
+  }
 }
 
 function cancelCourt(idx){
@@ -9345,7 +9841,11 @@ function normWinMap(m){
     var v = m[k];
     if (!Array.isArray(v)) return;
     var w = Math.max(0, parseInt(v[0], 10) || 0), l = Math.max(0, parseInt(v[1], 10) || 0);
-    if (w > 0 || l > 0) out[k] = [w, l];
+    if (!(w > 0 || l > 0)) return;
+    /* v79.21 — 점수가 기록된 경기가 있으면 [승, 패, 득점합, 실점합, 점수기록 경기수] 로 뒤에 3칸을 덧붙임.
+       옛 기록 [승, 패] 는 그대로 [승, 패] — 100% 호환 */
+    var pf = Math.max(0, parseInt(v[2], 10) || 0), pa = Math.max(0, parseInt(v[3], 10) || 0), sc = Math.max(0, parseInt(v[4], 10) || 0);
+    out[k] = (pf > 0 || pa > 0 || sc > 0) ? [w, l, pf, pa, sc] : [w, l];
   });
   return out;
 }
@@ -9395,8 +9895,17 @@ function winTodayByPid(){
     if (h.at < t0) return;
     var W = h.winner === 'A' ? h.teamA : h.teamB;
     var L = h.winner === 'A' ? h.teamB : h.teamA;
-    (W || []).forEach(function(id){ (out[id] || (out[id] = { w:0, l:0 })).w += 1; });
-    (L || []).forEach(function(id){ (out[id] || (out[id] = { w:0, l:0 })).l += 1; });
+    /* v79.21 — 점수가 저장된 경기(scoreProvided)면 득점·실점·점수기록 경기 수도 함께 셈 */
+    var hasSc = h.scoreProvided === true && h.winScore != null && h.loseScore != null;
+    var ws = hasSc ? (parseInt(h.winScore, 10) || 0) : 0, ls = hasSc ? (parseInt(h.loseScore, 10) || 0) : 0;
+    (W || []).forEach(function(id){
+      var o = out[id] || (out[id] = { w:0, l:0, pf:0, pa:0, sc:0 });
+      o.w += 1; if (hasSc){ o.pf += ws; o.pa += ls; o.sc += 1; }
+    });
+    (L || []).forEach(function(id){
+      var o = out[id] || (out[id] = { w:0, l:0, pf:0, pa:0, sc:0 });
+      o.l += 1; if (hasSc){ o.pf += ls; o.pa += ws; o.sc += 1; }
+    });
   });
   return out;
 }
@@ -9428,14 +9937,15 @@ function snapshotWinStats(){
   players.forEach(function(p){
     var k = rewardKey(p); if (!k) return;
     var t = by[p.id];
-    if (t && (t.w > 0 || t.l > 0)) m[k] = [t.w, t.l];
+    if (t && (t.w > 0 || t.l > 0)) m[k] = (t.sc > 0) ? [t.w, t.l, t.pf, t.pa, t.sc] : [t.w, t.l];
   });
   /* 다른 기기에서 이어받은 모임 칸이면 이 기기에는 그 경기 기록이 없을 수 있어 기존 값과 큰 쪽을 쓴다 */
   if (ws.cur.sid === winAdoptedSid){
     Object.keys(ws.cur.m || {}).forEach(function(k){
       var o = ws.cur.m[k] || [0, 0], n = m[k] || [0, 0];
       var w = Math.max(o[0] || 0, n[0] || 0), l = Math.max(o[1] || 0, n[1] || 0);
-      if (w > 0 || l > 0) m[k] = [w, l];
+      var pf = Math.max(o[2] || 0, n[2] || 0), pa = Math.max(o[3] || 0, n[3] || 0), sc = Math.max(o[4] || 0, n[4] || 0);
+      if (w > 0 || l > 0) m[k] = (sc > 0) ? [w, l, pf, pa, sc] : [w, l];
     });
   }
   ws.cur.m = m;
@@ -9449,8 +9959,12 @@ function sealWinStats(){
   snapshotWinStats();
   var m = (ws.cur && ws.cur.m) || {};
   Object.keys(m).forEach(function(k){
+    var v = m[k] || [0, 0];
     var b = ws.base[k] || (ws.base[k] = [0, 0]);
-    b[0] += m[k][0] || 0; b[1] += m[k][1] || 0;
+    b[0] += v[0] || 0; b[1] += v[1] || 0;
+    if (v[2] || v[3] || v[4]){   /* v79.21 — 점수 합계도 올해 누적에 함께 합산 */
+      b[2] = (b[2] || 0) + (v[2] || 0); b[3] = (b[3] || 0) + (v[3] || 0); b[4] = (b[4] || 0) + (v[4] || 0);
+    }
   });
   ws.cur = newWinSession();
   winAdoptedSid = '';
@@ -9464,8 +9978,8 @@ function winYearTotals(){
   var add = function(src){
     Object.keys(src || {}).forEach(function(k){
       var v = src[k] || [0, 0];
-      var o = out[k] || (out[k] = { w:0, l:0 });
-      o.w += v[0] || 0; o.l += v[1] || 0;
+      var o = out[k] || (out[k] = { w:0, l:0, pf:0, pa:0, sc:0 });
+      o.w += v[0] || 0; o.l += v[1] || 0; o.pf += v[2] || 0; o.pa += v[3] || 0; o.sc += v[4] || 0;
     });
   };
   add(ws.base);
@@ -9506,15 +10020,17 @@ function winRateRows(tab){
     Object.keys(led).forEach(function(k){
       var v = led[k] || [0, 0];
       var p = cur[k] || cur[String(k).split('|')[0]];
-      out.push({ name: String(k).split('|')[0], level: p ? p.level : '-', w: v.w || 0, l: v.l || 0, games: (v.w || 0) + (v.l || 0), rw: (rt[k] && rt[k].down) || 0, key: k });
+      out.push({ name: String(k).split('|')[0], level: p ? p.level : '-', w: v.w || 0, l: v.l || 0, games: (v.w || 0) + (v.l || 0), rw: (rt[k] && rt[k].down) || 0, key: k,
+                 pf: v.pf || 0, pa: v.pa || 0, sc: v.sc || 0 });
     });
   } else {
     var by = winTodayByPid();
     var rt2 = rewardTotals();
     (state.players || []).forEach(function(p){
-      var t = by[p.id] || { w:0, l:0 };
+      var t = by[p.id] || { w:0, l:0, pf:0, pa:0, sc:0 };
       var rw = rewardOf(rt2, p);
-      out.push({ name: p.name, level: p.level, w: t.w, l: t.l, games: t.w + t.l, rw: rw.down || 0, key: rewardKey(p) });
+      out.push({ name: p.name, level: p.level, w: t.w, l: t.l, games: t.w + t.l, rw: rw.down || 0, key: rewardKey(p),
+                 pf: t.pf || 0, pa: t.pa || 0, sc: t.sc || 0 });
     });
   }
   return out;
@@ -9564,8 +10080,12 @@ function winRateTableHTML(st){
       (st.min > 0 ? '<br>최소 경기 필터를 [전체]로 바꾸면 0경기 선수도 볼 수 있어요.' : '') +
       '</div>';
   } else {
+    /* v79.21 — 점수가 저장된 경기(scoreProvided)가 있으면 '득실' 칸(득점−실점)을 표 오른쪽에 조용히 추가 */
+    var anySc = rows.some(function(r){ return (r.sc || 0) > 0; });
     var trs = rows.map(function(r, i){
       var pct = r.games ? r.rate : 0;
+      var hasSc = (r.sc || 0) > 0;
+      var diff = hasSc ? ((r.pf || 0) - (r.pa || 0)) : 0;
       return '<tr>' +
         '<td class="rk">' + (i + 1) + '</td>' +
         '<td class="nm" title="' + esc(r.name) + '">' + esc(r.name) + '</td>' +
@@ -9574,13 +10094,16 @@ function winRateTableHTML(st){
         '<td class="w">' + r.w + '</td>' +
         '<td class="l">' + r.l + '</td>' +
         '<td>' + (r.rw > 0 ? r.rw + '회' : '–') + '</td>' +
+        (anySc ? '<td class="scol pc-off" title="' + (hasSc ? ('득점 ' + r.pf + '점 · 실점 ' + r.pa + '점 · 점수 기록 ' + r.sc + '경기') : '점수가 입력된 경기 없음') + '">' + (hasSc ? ((diff > 0 ? '+' : '') + diff) : '–') + '</td>' : '') +
         '<td><span class="ratebar"><i style="width:' + Math.round(pct) + '%"></i></span>' + (r.games ? r.rate.toFixed(1) + '%' : '–') + '</td>' +
       '</tr>';
     }).join('');
     tableHtml = '<table class="wsx-tbl"><thead><tr>' +
       '<th>순위</th><th style="text-align:left">이름</th><th>급수</th>' +
       '<th>승패<span class="pc-off"> 경기</span></th><th>승</th><th>패</th>' +
-      '<th>2급수↓<span class="pc-off"> 보상</span></th><th>승률</th>' +
+      '<th>2급수↓<span class="pc-off"> 보상</span></th>' +
+      (anySc ? '<th class="pc-off" title="점수가 입력된 경기의 득점 − 실점">득실</th>' : '') +
+      '<th>승률</th>' +
       '</tr></thead><tbody>' + trs + '</tbody></table>';
   }
   return { kpiHtml: kpiHtml, tableHtml: tableHtml };
@@ -11461,6 +11984,8 @@ function openStats(){
       '<div class="wsx-kpi" id="wsxKpi"></div>' +
       '<div class="wsx-tblwrap" id="wsxTblWrap"></div>' +
       '<p class="note" style="margin:0">5분 미만 취소·승패 없이 종료 경기는 승률 분모에서 제외 · 회원 실시간 현황(status.html) 기본 비공개</p>' +
+      '<p class="note" style="margin:0">득실 = 점수가 입력된 경기의 득점 − 실점 합 · [점수 없이 승리만]으로 저장한 경기는 승패에만 들어가요 (v79.21)</p>' +
+      winqStatsNoteHTML() +
     '</div>' +
     '<p class="wsx-sec">📊 오늘의 현황 통계</p>' +
     '<div class="statgrid">' +
@@ -11711,6 +12236,7 @@ function fullResetNow(){
   pauseQuiet = false;
   render(); syncControls();
   sendEmptyReset(t);
+  try { winqPost({ action:'winq_clear' }); } catch(e){}   /* v79.21 — 서버의 승리 접수 대기 큐도 비움 */
 }
 /* ------------------------------ 옛 예시 24명 자동 정리 ------------------------------ */
 /* 옛 버전이 처음 열 때 넣던 예시 명단. 이 이름들이 보드 대부분을 차지하면
@@ -11887,6 +12413,13 @@ function closeCourtPicker(){
 }
 
 /* ------------------------------ 설정 메뉴 ------------------------------ */
+/* v79.21 — 🏆 승리 리모컨(remote.html)을 새 창/새 탭으로 엽니다 */
+function openWinRemote(){
+  var u;
+  try { u = new URL('remote.html', location.href).href; } catch(e){ u = 'remote.html'; }
+  try { window.open(u, '_blank'); } catch(e){}
+  toast('승리 리모컨을 새 창에서 열었어요 — 코트 승리 접수 전용 화면이에요', { kind:'ok', ms:2600 });
+}
 function openMoreMenu(){
   var body = document.createElement('div');
   body.innerHTML =
@@ -11907,6 +12440,7 @@ function openMoreMenu(){
       '<button class="btn" data-mo="undo" style="justify-content:flex-start">↩ 마지막 작업 되돌리기</button>' +
       '<button class="btn" data-mo="sync" style="justify-content:flex-start;border-color:var(--greenB)">📡 현황 동기화 <small style="font-weight:700;color:var(--greenD)">' + (syncUrlNow() ? '(연결됨)' : '(회원 폰 실시간 보기)') + '</small></button>' +
       '<button class="btn" data-mo="survey" style="justify-content:flex-start">📝 참가 신청서 <small style="font-weight:600;color:var(--ink3)">(설문 주소 복사)</small></button>' +
+      '<button class="btn" data-mo="winRemote" style="justify-content:flex-start;border-color:#93C5FD;background:#EFF6FF;color:#1D4ED8">🏆 승리 리모컨 열기 <small style="font-weight:700;color:#2563EB">(다른 폰·태블릿에서 코트 승리 접수)</small></button>' +
       '<button class="btn" data-mo="meeting" style="justify-content:flex-start">🏷 모임 부제목 변경 <small style="font-weight:600;color:var(--ink3)">' + (state.meeting ? esc(state.meeting) : '(예: 정기모임·송년회)') + '</small></button>' +
       '<button class="btn" data-mo="help" style="justify-content:flex-start">❓ 사용법 보기</button>' +
       '<button class="btn" data-mo="history" style="justify-content:flex-start">📋 최근 종료 기록 <small style="font-weight:600;color:var(--ink3)">(' + state.history.length + '건)</small></button>' +
@@ -11944,6 +12478,7 @@ function openMoreMenu(){
     if (act === 'expRoster'){ exportRoster(); return; }
     if (act === 'sheet'){ openSheetModal(); return; }
     if (act === 'sync'){ openSyncModal(); return; }
+    if (act === 'winRemote'){ openWinRemote(); return; }
     if (act === 'undo'){ undoLast(); return; }
     if (act === 'fullReset'){ openFullResetConfirm(); return; }
     if (act === 'help'){ openHelp(); return; }
@@ -12153,6 +12688,12 @@ function openHistory(){
     var d = new Date(x.at);
     var hh = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
     return '<li>' + hh + ' · 코트 ' + x.court + (x.event ? ' ⚡' : '') + ' — ' + names(x.teamA) + ' vs ' + names(x.teamB) +
+      ((x.winner === 'A' || x.winner === 'B')
+        ? ' · 🏆 ' + (x.winner === 'A' ? '1팀' : '2팀') + ' 승리' +
+          ((x.scoreProvided === true && x.winScore != null && x.loseScore != null)
+            ? ' <b>' + esc(x.winScore + ' : ' + x.loseScore) + '</b>'
+            : (x.scoreProvided === false ? ' <span style="color:var(--ink3)">(점수 없음)</span>' : ''))
+        : '') +
       (x.counted ? '' : ' <span style="color:var(--ink3)">' + (x.short ? '(5분 미만·게임수 제외)' : '(게임수 제외)') + '</span>') + '</li>';
   }).join('') + '</ul></div>' : '<p class="note">아직 종료된 경기가 없어요.</p>';
   openModal({ title:'최근 종료 기록', sub:'최근 40건 (최신 순)', wide:true, body:html, actions:[{ label:'닫기', kind:'ghost' }] });
@@ -12306,6 +12847,19 @@ function bindEvents(){
   $('#btnEvent').addEventListener('click', openEventModal);
   $('#btnRefresh').addEventListener('click', refreshRoster);
   $('#btnMore').addEventListener('click', openMoreMenu);
+  /* v79.21 — 승리 리모컨 원격 접수: 상단 배지(보이기/숨기기) · [모두 반영] · 카드 [반려]/[확인 반영] */
+  var wqBadgeEl = $('#wqBadge');
+  if (wqBadgeEl) wqBadgeEl.addEventListener('click', function(){ winqHidden = !winqHidden; renderWinq(); });
+  var wqAllEl = $('#wqAllBtn');
+  if (wqAllEl) wqAllEl.addEventListener('click', function(e){ e.stopPropagation(); winqApproveAll(); });
+  var wqLayerEl = $('#wqLayer');
+  if (wqLayerEl) wqLayerEl.addEventListener('click', function(e){
+    var b2 = e.target.closest('[data-wqact]');
+    if (!b2) return;
+    var wid = b2.getAttribute('data-wqid');
+    if (b2.getAttribute('data-wqact') === 'approve') winqDoApprove(wid);
+    else winqDoReject(wid);
+  });
   $('#btnAuto').addEventListener('click', function(){ openBracketModal(); });
   $('#btnSubOpen').addEventListener('click', function(){ openSubModal(); });
   /* ☕ 전체 휴식(v56) — 파란 [▶ 진행중]이면 방식 고르기, 빨간 [⏸]이면 바로 재개 */
@@ -12385,7 +12939,7 @@ function bindEvents(){
   var rsT = null;
   window.addEventListener('resize', function(){
     clearTimeout(rsT);
-    rsT = setTimeout(function(){ updateQwideScale(); renderCourts(); try { fitQueueNames(); } catch(e){} try { updateQwideScrollHint(); } catch(e){} }, 120);
+    rsT = setTimeout(function(){ updateQwideScale(); renderCourts(); try { fitQueueNames(); } catch(e){} try { updateQwideScrollHint(); } catch(e){} try { updateWqTop(); } catch(e){} try { renderWinq(); } catch(e){} }, 120);
   });
   $('#clock').textContent = fmtClock(new Date());
 }
@@ -12480,6 +13034,12 @@ function boot(){
   });
   // 10초마다 백그라운드 확인(화면이 보일 때만)
   setInterval(syncTick, 10000);
+  /* v79.21 — 승리 리모컨(remote.html) 원격 승리 접수 큐(winq) 4초마다 확인 (탭이 보일 때만) */
+  pollWinqQueue();
+  setInterval(function(){ if (!document.hidden) pollWinqQueue(); }, WINQ_POLL_MS);
+  setInterval(function(){ if (!document.hidden && winqItems.length) tickWinqRel(); }, 1000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && syncUrlNow()) pollWinqQueue(); });
+  updateWqTop();
   /* v79.6 — 자동 운영 화면 '예상 종료'는 시계가 흐르면 바뀌므로 30초마다 다시 계산 */
   setInterval(function(){
     if (!document.hidden && document.body.classList.contains('qwide')) renderTodayPanel();

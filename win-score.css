@@ -1,0 +1,101 @@
+/* =====================================================================
+   v79.21 — 승리 점수 선택기(드럼롤) — 메인 보드 승리 확인 창(.modal.wincf)과
+   승리 리모컨(remote.html)이 함께 쓰는 공용 CSS.
+   · 이긴 팀 점수는 기준 점수(25·21)로 고정 · 진 팀 점수만 위아래 드럼롤(스크롤 스냅)
+     또는 −5 / −1 / +1 빠른 버튼으로 내림.
+   · 색: .wsp.wa = 1팀 승리(파랑) · .wsp.wb = 2팀 승리(초록)
+   · 크기 변수 --wsp-ih(한 칸 높이) · --wsp-dh(드럼 창 높이 = 3칸)
+   ===================================================================== */
+.wsp{
+  --wsp-win:#2563EB; --wsp-winB:#3B82F6; --wsp-winL:#EFF6FF; --wsp-winD:#1D4ED8; --wsp-winBand:rgba(219,234,254,.55);
+  --wsp-ih:56px; --wsp-dh:168px;
+  display:flex; flex-direction:column; gap:10px; min-width:0;
+}
+.wsp.wb{
+  --wsp-win:#059669; --wsp-winB:#10B981; --wsp-winL:#ECFDF5; --wsp-winD:#047857; --wsp-winBand:rgba(209,250,229,.55);
+}
+.wsp-hint{
+  text-align:center; font-size:14px; font-weight:700; color:#475569; line-height:1.4;
+  background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:8px 12px; word-break:keep-all;
+}
+.wsp-hint b{color:#0F172A; font-weight:900; font-variant-numeric:tabular-nums}
+.wsp-grid{display:grid; grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr); align-items:center; gap:8px}
+.wsp-col{
+  min-width:0; border-radius:18px; padding:12px 12px; text-align:center;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+}
+.wsp-col.win{background:var(--wsp-winL); border:2.5px solid var(--wsp-winB)}
+.wsp-col.lose{background:#F8FAFC; border:2.5px solid #94A3B8}
+.wsp-badge{
+  display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;
+  font-size:13px; font-weight:900; letter-spacing:-.2px; padding:3px 12px; border-radius:999px; color:#fff;
+}
+.wsp-badge.win{background:var(--wsp-win)}
+.wsp-badge.lose{background:#64748B}
+.wsp-names{font-size:18px; font-weight:900; letter-spacing:-.4px; line-height:1.2; color:#0F172A; word-break:keep-all}
+.wsp-names.wsp-opp{color:#64748B; font-weight:800; font-size:16px; letter-spacing:-.2px}
+.wsp-colon{font-size:38px; font-weight:900; color:#334155; text-align:center; line-height:1}
+
+/* ---- 드럼롤(진 팀) : 스크롤 스냅 · 가운데 선택 줄 ---- */
+.wsp-drum{
+  position:relative; width:100%; height:var(--wsp-dh);
+  padding:calc((var(--wsp-dh) - var(--wsp-ih)) / 2) 0;
+  overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+  scroll-snap-type:y mandatory; scrollbar-width:none; touch-action:pan-y;
+  background:#FFFFFF; border:1.5px solid #CBD5E1; border-radius:14px;
+}
+.wsp-drum::-webkit-scrollbar{display:none}
+.wsp-drum:focus-visible{outline:2px solid var(--wsp-win); outline-offset:2px}
+.wsp-col.win .wsp-drum{border-color:var(--wsp-winB); background:var(--wsp-winL)}
+.wsp-band{
+  position:absolute; left:8px; right:8px; top:50%; height:var(--wsp-ih); z-index:1;
+  transform:translateY(-50%); border:2px solid #94A3B8; border-radius:12px;
+  background:rgba(241,245,249,.65); pointer-events:none;
+}
+.wsp-col.win .wsp-band{border-color:var(--wsp-winB); background:var(--wsp-winBand)}
+.wsp-item{
+  position:relative; z-index:2; height:var(--wsp-ih); scroll-snap-align:center;
+  display:flex; align-items:center; justify-content:center;
+  font-variant-numeric:tabular-nums; line-height:1; cursor:pointer; user-select:none; -webkit-user-select:none;
+}
+.wsp-item.cur{font-size:56px; font-size:calc(var(--wsp-ih) * 1); font-weight:900; color:#0F172A; letter-spacing:-1px}
+.wsp-col.win .wsp-item.cur{color:var(--wsp-winD)}
+.wsp-item.mid{font-size:32px; font-size:calc(var(--wsp-ih) * .57); font-weight:800; color:#94A3B8}
+.wsp-item.dim{font-size:26px; font-size:calc(var(--wsp-ih) * .46); font-weight:700; color:#CBD5E1}
+
+/* ---- 이긴 팀 : 기준 점수 고정 ---- */
+.wsp-drum.locked{overflow:hidden; scroll-snap-type:none; display:flex; align-items:center; justify-content:center}
+.wsp-locknum{position:relative; z-index:2; font-size:56px; font-size:calc(var(--wsp-ih) * 1); font-weight:900; letter-spacing:-1px; color:var(--wsp-winD); font-variant-numeric:tabular-nums; line-height:1}
+.wsp-lock{font-size:12.5px; font-weight:800; color:var(--wsp-winD); white-space:nowrap}
+
+/* ---- 빠른 버튼 −5 / −1 / +1 ---- */
+.wsp-qbtns{display:flex; gap:6px; width:100%; margin-top:2px}
+.wsp-qb{
+  flex:1 1 0; min-width:0; height:40px; padding:0; border-radius:10px;
+  background:#FFFFFF; border:1.5px solid #CBD5E1; color:#334155;
+  font-family:inherit; font-size:16px; font-weight:900; cursor:pointer; touch-action:manipulation;
+  transition:transform .06s, background .12s;
+}
+.wsp-qb:hover{background:#F1F5F9}
+.wsp-qb:active{transform:scale(.95)}
+.wsp-err{
+  text-align:center; font-size:14px; font-weight:900; color:#B45309; line-height:1.3;
+  background:#FFF3E0; border:1.5px solid #F59E0B; border-radius:10px; padding:6px 10px;
+}
+.wsp-err[hidden]{display:none !important}
+
+/* ---- 태블릿 아래 좁은 화면(폰) ---- */
+@media (max-width:600px){
+  .wsp{gap:8px; --wsp-ih:46px; --wsp-dh:138px}
+  .wsp-grid{grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr); gap:4px}
+  .wsp-col{padding:10px 6px; border-radius:14px; gap:6px; border-width:2px}
+  .wsp-badge{font-size:11px; padding:2px 8px}
+  .wsp-names{font-size:14px}
+  .wsp-colon{font-size:28px}
+  .wsp-band{left:5px; right:5px; border-radius:10px; border-width:1.5px}
+  .wsp-drum{border-radius:12px}
+  .wsp-lock{font-size:10.5px}
+  .wsp-qb{height:36px; font-size:14px; border-radius:9px}
+  .wsp-hint{font-size:12px; padding:6px 8px; border-radius:10px}
+  .wsp-err{font-size:12px; padding:5px 8px}
+}

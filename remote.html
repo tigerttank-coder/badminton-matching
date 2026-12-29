@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1e3a8a">
+<title>[테스트] 승리 리모컨 — 배드민턴 게임보드</title>
+<!-- v79.21 — 테스트 보드 전용 '승리 리모컨'(코트별 승리 접수 전용 화면) · index.html 이 승리 접수 대기 큐(winq)를 4초마다 읽어 전광판 확인 창을 띄웁니다 -->
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="stylesheet" href="win-score.css">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;height:100%}
+body{
+  background:#EFF6FF; color:#0F172A;
+  font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic","맑은 고딕",sans-serif;
+  height:100dvh; display:flex; flex-direction:column; overflow:hidden;
+  -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%;
+}
+button{font-family:inherit}
+button:focus{outline:none}
+button:focus-visible{outline:2px solid #2563EB; outline-offset:2px}
+h1,h2,h3,p{margin:0}
+
+/* ---------- 상단 파란 바 ---------- */
+.bar{
+  flex:0 0 auto; min-height:68px; padding:10px 22px;
+  padding-top:max(10px, env(safe-area-inset-top));
+  background:linear-gradient(135deg,#1E3A8A,#2563EB); color:#fff;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  box-shadow:0 4px 14px rgba(15,23,42,.14);
+}
+.bar .l{display:flex; align-items:center; gap:12px; min-width:0; flex-wrap:wrap}
+.bar h1{font-size:24px; font-weight:900; letter-spacing:-.4px; white-space:nowrap}
+.badge{background:#10B981; color:#fff; font-size:13px; font-weight:800; padding:4px 10px; border-radius:999px; white-space:nowrap}
+.badge.sub{background:rgba(255,255,255,.18); max-width:220px; overflow:hidden; text-overflow:ellipsis}
+.conn{
+  display:inline-flex; align-items:center; gap:7px; font-size:14px; font-weight:800; white-space:nowrap;
+  background:rgba(16,185,129,.22); border:1px solid rgba(167,243,208,.55); padding:6px 12px; border-radius:999px; color:#ECFDF5;
+}
+.conn .dot{width:9px; height:9px; border-radius:50%; background:#34D399; flex:0 0 auto}
+.conn.warn{background:rgba(245,158,11,.28); border-color:rgba(253,230,138,.7); color:#FEF3C7}
+.conn.warn .dot{background:#FBBF24}
+.conn.off{background:rgba(248,113,113,.28); border-color:rgba(254,202,202,.65); color:#FEE2E2}
+.conn.off .dot{background:#F87171}
+.bar .r{display:flex; align-items:center; gap:10px; flex:0 0 auto}
+.chips{display:flex; background:rgba(255,255,255,.14); border-radius:999px; padding:3px; gap:3px}
+.chip{
+  border:0; background:transparent; color:#DBEAFE; font-size:13.5px; font-weight:800;
+  padding:6px 13px; border-radius:999px; cursor:pointer; white-space:nowrap; min-height:32px;
+}
+.chip.on{background:#fff; color:#1E3A8A}
+.refbtn{
+  background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35); color:#fff;
+  font-size:14px; font-weight:800; padding:7px 14px; border-radius:10px; cursor:pointer; white-space:nowrap; min-height:34px;
+}
+.refbtn:hover{background:rgba(255,255,255,.25)}
+.refbtn.spin{opacity:.65}
+
+/* ---------- 본문 · 3×2 그리드 (태블릿 가로) ---------- */
+.wrap{flex:1 1 auto; min-height:0; padding:18px 22px 14px; display:flex; flex-direction:column; gap:12px}
+.grid{
+  flex:1 1 auto; min-height:0;
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:16px;
+}
+.card{
+  background:#fff; border:2px solid #CBD5E1; border-radius:18px; padding:16px 18px;
+  display:flex; flex-direction:column; justify-content:space-between; gap:8px; min-width:0; min-height:0; overflow:hidden;
+  box-shadow:0 6px 18px rgba(15,23,42,.06); position:relative;
+}
+.card.pending{border-color:#F59E0B; background:#FFFBEB}
+.card.empty{border:2.5px dashed #CBD5E1; background:#F8FAFC; justify-content:center; align-items:center; gap:10px; box-shadow:none}
+.ch{display:flex; align-items:center; justify-content:space-between; gap:8px; flex:0 0 auto}
+.chl{display:flex; align-items:center; gap:8px; min-width:0}
+.cnum{color:#fff; font-size:16px; font-weight:900; padding:4px 12px; border-radius:999px; white-space:nowrap}
+.c-m{background:#2563EB} .c-w{background:#DB2777} .c-x{background:#7C3AED} .c-e{background:#94A3B8} .c-n{background:#64748B}
+.ev{font-size:14px; font-weight:800; color:#475569; background:#F1F5F9; padding:4px 10px; border-radius:999px; white-space:nowrap}
+.tm{font-size:17px; font-weight:900; color:#0284C7; font-variant-numeric:tabular-nums; display:flex; align-items:center; gap:6px; white-space:nowrap}
+.tm .tdot{width:8px; height:8px; border-radius:50%; background:currentColor; display:inline-block}
+.tm.over{color:#DC2626}
+.teams{display:grid; grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr); align-items:center; flex:1 1 auto; min-height:0; padding:4px 0}
+.team{display:flex; flex-direction:column; gap:10px; min-width:0}
+.team.a{align-items:flex-end; padding-right:6px}
+.team.b{align-items:flex-start; padding-left:6px}
+.tlbl{font-size:12.5px; font-weight:900; letter-spacing:.2px; white-space:nowrap}
+.tlbl.a{color:#1D4ED8}
+.tlbl.b{color:#047857}
+.nm{font-size:37px; font-weight:900; letter-spacing:-1.1px; color:#0F172A; line-height:1.08; white-space:nowrap; max-width:100%; overflow:hidden}
+.vscol{display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; position:relative}
+.vscol::before{content:""; position:absolute; top:8px; bottom:8px; width:1.5px; background:#E2E8F0}
+.vs{position:relative; background:#334155; color:#fff; font-size:14px; font-weight:900; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center}
+.btns{display:grid; grid-template-columns:1fr 1fr; gap:10px; flex:0 0 auto}
+.btn{
+  height:62px; border-radius:14px; font-size:20px; font-weight:900; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:6px; letter-spacing:-.3px; white-space:nowrap;
+  transition:transform .06s, background .12s;
+}
+.btn:active{transform:scale(.97)}
+.btn.a{background:#EFF6FF; border:2.2px solid #3B82F6; color:#1D4ED8}
+.btn.a:hover{background:#DBEAFE}
+.btn.b{background:#ECFDF5; border:2.2px solid #10B981; color:#047857}
+.btn.b:hover{background:#D1FAE5}
+.pendbar{
+  min-height:62px; border-radius:14px; background:#FEF3C7; border:2px solid #F59E0B; color:#92400E;
+  font-size:17px; font-weight:900; display:flex; align-items:center; justify-content:center; gap:8px; text-align:center;
+  padding:6px 10px; line-height:1.25; word-break:keep-all;
+}
+.empty .em1{font-size:21px; font-weight:800; color:#64748B}
+.empty .em2{font-size:14.5px; font-weight:600; color:#94A3B8; text-align:center}
+.tipcard{
+  background:#fff; border:1.5px solid #BFDBFE; border-radius:18px; padding:20px 22px;
+  display:flex; flex-direction:column; justify-content:space-between; gap:10px; min-width:0; min-height:0; overflow:hidden;
+}
+.tipcard h3{font-size:19px; font-weight:900; color:#1E3A8A; margin-bottom:8px}
+.tipcard ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; font-size:15px; font-weight:700; color:#334155; line-height:1.45}
+.tipcard li b{color:#0F172A}
+.lastbox{background:#F1F5F9; border-radius:12px; padding:11px 14px; font-size:14px; font-weight:700; color:#334155}
+.lastbox b{color:#047857}
+.foot{text-align:center; font-size:13px; font-weight:700; color:#64748B; padding-bottom:2px; flex:0 0 auto}
+.loading{grid-column:1 / -1; display:flex; align-items:center; justify-content:center; color:#64748B; font-size:18px; font-weight:800; text-align:center; padding:30px}
+
+/* ---------- 승리 점수 확인 창 ---------- */
+.smask{position:fixed; inset:0; background:rgba(15,23,42,.62); z-index:90; display:flex; align-items:center; justify-content:center; padding:16px}
+.smodal{
+  width:min(560px, 96vw); max-height:94dvh; background:#fff; border-radius:24px; overflow:hidden;
+  display:flex; flex-direction:column; box-shadow:0 24px 60px rgba(15,23,42,.38);
+}
+.smh{padding:18px 56px 14px 22px; text-align:center; border-bottom:2px solid #BFDBFE; background:#EFF6FF; position:relative; flex:0 0 auto}
+.smodal.wb .smh{background:#ECFDF5; border-bottom-color:#A7F3D0}
+.smh .sub{font-size:13.5px; font-weight:800; color:#1D4ED8; margin-bottom:5px}
+.smodal.wb .smh .sub{color:#047857}
+.smh h2{font-size:24px; font-weight:900; color:#0F172A; letter-spacing:-.6px; line-height:1.25}
+.smodal .smx{position:absolute; right:12px; top:12px; width:38px; height:38px; border:0; border-radius:11px; background:rgba(15,23,42,.08); color:#334155; font-size:17px; cursor:pointer}
+.smb{padding:14px 20px 4px; overflow-y:auto; min-height:0; flex:1 1 auto}
+.smfoot{display:grid; grid-template-columns:.8fr 1fr 1.55fr; gap:10px; padding:12px 20px calc(18px + env(safe-area-inset-bottom)); flex:0 0 auto}
+.sbtn{height:58px; border-radius:14px; font-size:17px; font-weight:900; cursor:pointer; border:0; line-height:1.2; padding:0 6px; white-space:nowrap}
+.sbtn.cancel{background:#F1F5F9; color:#334155}
+.sbtn.skip{background:#fff; border:2px solid #CBD5E1; color:#475569; font-size:14px; white-space:normal}
+.sbtn.ok{background:#2563EB; color:#fff; font-size:19px}
+.smodal.wb .sbtn.ok{background:#059669}
+.sbtn.ok:hover{filter:brightness(1.06)}
+.sbtn.ok:disabled{opacity:.42; cursor:not-allowed; filter:none}
+.sbtn:active{transform:scale(.98)}
+
+/* ---------- 토스트 ---------- */
+.toastwrap{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(16px + env(safe-area-inset-bottom)); z-index:120; display:flex; flex-direction:column-reverse; gap:6px; align-items:center; pointer-events:none; width:max-content; max-width:min(92vw, 460px)}
+.twt{background:rgba(15,30,52,.94); color:#fff; font-size:14px; font-weight:800; padding:10px 16px; border-radius:14px; box-shadow:0 6px 20px -8px rgba(0,0,0,.5); text-align:center; line-height:1.4}
+.twt.err{background:rgba(122,29,22,.96)}
+.twt.ok{background:rgba(13,92,58,.96)}
+.twt.warn{background:rgba(146,64,14,.96)}
+
+/* ---------- 폰 (≤640px) : 한 줄 카드 목록 ---------- */
+@media (max-width:640px){
+  .bar{padding:12px 14px 12px; padding-top:max(12px, env(safe-area-inset-top)); flex-direction:column; align-items:stretch; gap:10px; min-height:0}
+  .bar .l{justify-content:space-between; gap:8px; flex-wrap:nowrap}
+  .bar h1{font-size:20px}
+  .badge{font-size:11.5px; padding:3px 8px}
+  .badge.sub{display:none}
+  .conn{font-size:12px; padding:4px 10px}
+  .bar .r{width:100%}
+  .chips{flex:1 1 auto; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-radius:0; padding:0; gap:6px; background:none}
+  .chip{font-size:13px; font-weight:800; padding:6px 2px; border-radius:999px; background:rgba(255,255,255,.15); min-height:32px; overflow:hidden; text-overflow:ellipsis}
+  .chip.on{background:#fff; color:#1E3A8A}
+  .refbtn{padding:6px 10px; font-size:12.5px; min-height:32px}
+  .wrap{padding:12px; gap:10px; overflow-y:auto}
+  .grid{flex:none; min-height:0; display:flex; flex-direction:column; gap:12px}
+  .card{padding:12px; border-radius:16px; gap:8px; flex:0 0 auto; overflow:visible}
+  .cnum{font-size:13.5px; padding:3px 10px}
+  .cnum::after{content:" · " attr(data-ev)}
+  .ev{display:none}
+  .tm{font-size:14px}
+  .teams{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr); padding:2px 0}
+  .team{gap:5px}
+  .tlbl{font-size:11px}
+  .nm{font-size:26px; letter-spacing:-.7px}
+  .vs{width:28px; height:28px; font-size:11px}
+  .btn{height:46px; font-size:16px; border-radius:12px}
+  .btn.a{border-width:2px}
+  .btn.b{border-width:2px}
+  .pendbar{min-height:46px; font-size:13.5px; border-radius:12px}
+  .empty .em1{font-size:17px}
+  .empty .em2{font-size:12.5px}
+  .tipcard{display:none}
+  .foot{font-size:11.5px; padding:2px 0 6px}
+  .smask{padding:10px; align-items:flex-end}
+  .smodal{width:100%; border-radius:18px; max-height:92dvh}
+  .smh{padding:14px 46px 10px 14px}
+  .smh .sub{font-size:11.5px}
+  .smh h2{font-size:18px}
+  .smodal .smx{width:34px; height:34px; right:9px; top:9px; font-size:15px}
+  .smb{padding:10px 12px 2px}
+  .smfoot{gap:8px; padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+  .sbtn{height:50px; font-size:14px; border-radius:12px}
+  .sbtn.skip{font-size:12px}
+  .sbtn.ok{font-size:15.5px}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="l">
+    <h1>🏆 승리 리모컨</h1>
+    <span class="badge">테스트</span>
+    <span class="badge sub" id="rmMeeting" hidden></span>
+    <span class="conn" id="rmConn"><span class="dot"></span><span id="rmConnTxt">연결 중…</span></span>
+  </div>
+  <div class="r">
+    <div class="chips" id="rmChips" role="group" aria-label="코트 필터"></div>
+    <button type="button" class="refbtn" id="rmRefresh" title="지금 중앙 보드 상태를 다시 불러옵니다">↻ 새로고침</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="grid" id="rmGrid"></div>
+  <div class="foot" id="rmFoot">입력하면 중앙 메인 태블릿이 자동 저장·다음 팀 투입을 처리합니다</div>
+</div>
+
+<div class="toastwrap" id="rmToasts"></div>
+
+<script src="win-score.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  /* v79.21 — 테스트 보드와 같은 공유 저장소(Apps Script 웹앱). [⋯ → 현황 동기화]에서 바꾼 주소가 있으면 그것을 씁니다. */
+  var LS_SYNC_URL = 'badminton.matching.sync.url';
+  var LS_FILTER = 'badminton.matching.remote.courts.v1';
+  var SYNC_URL = 'https://script.google.com/macros/s/AKfycbw1LPtkUJFkbTUYvUUH-7_AUm2w7nXzjNjeC-tU2xH9CNAQKYNUc3RirmUj6QKnvmyjTg/exec';
+
+  function $(s, r){ return (r || document).querySelector(s); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  function now(){ return Date.now(); }
+
+  function syncUrlNow(){
+    try { var v = localStorage.getItem(LS_SYNC_URL); if (v && /^https:\/\//.test(v)) return v.trim(); } catch(e){}
+    return SYNC_URL || '';
+  }
+  function fmtElapsed(ms){
+    var s = Math.max(0, Math.floor(ms / 1000));
+    var m = Math.floor(s / 60);
+    return (m < 10 ? '0' : '') + m + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
+  }
+  function toast(msg, kind, ms){
+    var wrap = $('#rmToasts');
+    var el = document.createElement('div');
+    el.className = 'twt ' + (kind || '');
+    el.setAttribute('role', kind === 'err' ? 'alert' : 'status');
+    el.textContent = msg;
+    wrap.appendChild(el);
+    while (wrap.children.length > 3) wrap.removeChild(wrap.firstChild);
+    setTimeout(function(){ if (el.parentNode) el.remove(); }, ms || (kind === 'err' || kind === 'warn' ? 4200 : 2600));
+  }
+
+  /* ---------- JSONP (script 태그) — GitHub Pages 에서도 CORS 없이 읽기 ---------- */
+  function jsonp(url, params, timeoutMs){
+    return new Promise(function(resolve, reject){
+      var cb = 'bmrm' + Math.random().toString(36).slice(2);
+      var s = document.createElement('script');
+      var done = false;
+      function finish(ok, data){
+        if (done) return; done = true;
+        try { delete window[cb]; } catch(e){ window[cb] = undefined; }
+        if (s.parentNode) s.parentNode.removeChild(s);
+        if (ok) resolve(data); else reject(data);
+      }
+      window[cb] = function(data){ finish(true, data || null); };
+      s.onerror = function(){ finish(false, null); };
+      s.src = url + (url.indexOf('?') < 0 ? '?' : '&') + (params || '') + 'callback=' + cb + '&t=' + now();
+      document.head.appendChild(s);
+      setTimeout(function(){ finish(false, null); }, timeoutMs || 8000);
+    });
+  }
+
+  /* ---------- 상태 ---------- */
+  var snap = null;            // 중앙 보드 현황(전체 JSON — courts·gamePoint·meeting)
+  var winqItems = [];         // 서버의 승리 접수 대기 큐(winq:true 일 때만)
+  var localPending = {};      // 방금 보낸 내 접수(서버 에코 전까지 임시 표시)
+  var serverWinq = null;      // true = 새 Code.gs · false = 예전 Code.gs(winq 미지원) · null = 아직 모름
+  var lastOkAt = 0, lastTryAt = 0, lastErr = '';
+  var polling = false;
+  var filterMode = 'all';     // 'all' | 'left' | 'right' | 'custom'
+  var customList = null;      // ?courts=1,2,3
+  var urlSide = '';           // ?side=left|right → 기본 필터 + 접수 출처
+  var filterInit = false;
+  var picker = null, scoreCtx = null;
+  var lastSig = '';
+  var mapCache = {};          // pid → {name, gender}
+
+  /* URL ?side=left|right · ?courts=1,2,3 */
+  try {
+    var qs = new URLSearchParams(location.search);
+    var side = (qs.get('side') || '').toLowerCase();
+    if (side === 'left' || side === 'right') urlSide = side;
+    var cq = qs.get('courts') || '';
+    if (cq){
+      var arr = cq.split(',').map(function(x){ return parseInt(x, 10); }).filter(function(n){ return n >= 1 && n <= 12; });
+      if (arr.length){ customList = arr; filterMode = 'custom'; filterInit = true; }
+    }
+  } catch(e){}
+  if (!filterInit){
+    try {
+      var fv = localStorage.getItem(LS_FILTER);
+      if (fv === 'left' || fv === 'right' || fv === 'all') filterMode = fv;
+      else if (urlSide) filterMode = urlSide;
+    } catch(e){ if (urlSide) filterMode = urlSide; }
+  }
+  function saveFilter(){
+    if (filterMode === 'custom') return;
+    try { localStorage.setItem(LS_FILTER, filterMode); } catch(e){}
+  }
+
+  function courtCountOf(){
+    var cc = snap ? parseInt(snap.courtCount, 10) : 0;
+    if (!(cc > 0)) cc = snap && Array.isArray(snap.courts) ? snap.courts.length : 0;
+    return clamp(cc || 0, 0, 12);
+  }
+  function targetScoreOf(){
+    return (snap && snap.gamePoint === 21) ? 21 : 25;
+  }
+  function filterCourts(cc){
+    var all = [];
+    for (var i = 1; i <= cc; i++) all.push(i);
+    if (filterMode === 'left') return all.filter(function(n){ return n <= 3; });
+    if (filterMode === 'right') return all.filter(function(n){ return n >= 4; });
+    if (filterMode === 'custom' && customList) return customList.slice();
+    return all;
+  }
+  function filterLabel(mode){
+    var cc = courtCountOf();
+    if (mode === 'all') return '전체 (' + cc + ')';
+    if (mode === 'left'){
+      var l = []; for (var i = 1; i <= Math.min(3, cc); i++) l.push(i);
+      return '좌측 (' + l.join('·') + ')';
+    }
+    if (mode === 'right'){
+      var r = []; for (var j = 4; j <= cc; j++) r.push(j);
+      return '우측 (' + r.join('·') + ')';
+    }
+    if (mode === 'custom' && customList) return '선택 (' + customList.join('·') + ')';
+    return '';
+  }
+
+  function kindOf(teamA, teamB){
+    var ps = (teamA || []).concat(teamB || []);
+    var m = 0, f = 0, o = 0;
+    ps.forEach(function(p){ if (p.gender === 'M') m++; else if (p.gender === 'F') f++; else o++; });
+    if (o || ps.length < 2) return { cls:'c-n', label:'경기', short:'경기' };
+    if (f === 0) return { cls:'c-m', label:'남복', short:'남복' };
+    if (m === 0) return { cls:'c-w', label:'여복', short:'여복' };
+    return { cls:'c-x', label:'혼복', short:'혼복' };
+  }
+
+  /* 같은 코트·같은 경기(startedAt)에 대한 승리 접수 찾기 — 서버 큐 + 내 임시 접수 */
+  function pendingFor(courtNum, startedAt){
+    var all = serverList().concat(localList());
+    for (var i = 0; i < all.length; i++){
+      var it = all[i];
+      if (!it) continue;
+      if (parseInt(it.court, 10) === courtNum && Number(it.startedAt) === Number(startedAt)) return it;
+    }
+    return null;
+  }
+  function serverList(){
+    if (serverWinq !== true) return [];
+    return winqItems.filter(validItem);
+  }
+  function localList(){
+    return Object.keys(localPending).map(function(k){ return localPending[k]; }).filter(function(it){
+      return it && (now() - (it.at || 0)) < 12000;
+    });
+  }
+  function validItem(it){
+    if (!it || typeof it !== 'object') return false;
+    var c = parseInt(it.court, 10);
+    return !!it.id && c >= 1 && c <= 12 && Number(it.startedAt) > 0 && (it.winner === 'A' || it.winner === 'B');
+  }
+  function dropLocalEcho(){
+    /* 서버 큐에 같은 id 가 이미 보이면 임시 접수는 지움 */
+    var ids = {};
+    serverList().forEach(function(it){ ids[it.id] = 1; });
+    Object.keys(localPending).forEach(function(k){ if (ids[k]) delete localPending[k]; });
+  }
+
+  /* ---------- 렌더 ---------- */
+  function connState(){
+    if (!syncUrlNow()) return { cls:'off', txt:'연결 주소 없음' };
+    if (!lastOkAt) return { cls:'', txt:'연결 중…' };
+    if (lastErr && now() - lastOkAt > 9000) return { cls:'off', txt:'연결 끊김 — 다시 시도 중' };
+    if (serverWinq === false) return { cls:'warn', txt:'⏳ 서버 업데이트 필요' };
+    return { cls:'', txt:'연결됨 · 3초 동기화' };
+  }
+  function renderBar(){
+    var cs = connState();
+    var conn = $('#rmConn');
+    conn.className = 'conn' + (cs.cls ? ' ' + cs.cls : '');
+    $('#rmConnTxt').textContent = cs.txt;
+    var mt = $('#rmMeeting');
+    var name = snap && snap.meeting ? String(snap.meeting) : '';
+    mt.hidden = !name;
+    mt.textContent = name;
+    /* 필터 칩 */
+    var cc = courtCountOf();
+    var chips = '';
+    if (cc > 0){
+      var modes = ['all', 'left'];
+      if (cc > 3) modes.push('right');
+      if (customList && filterMode === 'custom') modes.unshift('custom');
+      modes.forEach(function(mode){
+        chips += '<button type="button" class="chip' + (filterMode === mode ? ' on' : '') + '" data-filter="' + mode + '">' + esc(filterLabel(mode)) + '</button>';
+      });
+    }
+    var box = $('#rmChips');
+    if (box.getAttribute('data-sig') !== chips){
+      box.setAttribute('data-sig', chips);
+      box.innerHTML = chips;
+    }
+    var ft = $('#rmFoot');
+    ft.textContent = serverWinq === false
+      ? '중앙 보드가 새 Code.gs 로 배포되면 승리 접수가 바로 전달돼요 (지금은 구버전 서버라 전달되지 않았어요)'
+      : '입력하면 중앙 메인 태블릿이 자동 저장·다음 팀 투입을 처리합니다';
+  }
+
+  function cardHTML(courtNum, m){
+    if (!m){
+      return '<article class="card empty" data-court="' + courtNum + '">' +
+        '<span class="cnum c-e" data-ev="빈 코트">코트 ' + courtNum + '</span>' +
+        '<div class="em1">진행 중인 경기 없음</div>' +
+        '<div class="em2">중앙 보드에서 투입되면 자동 표시돼요</div>' +
+      '</article>';
+    }
+    var a = m.teamA || [], b = m.teamB || [];
+    var kind = kindOf(a, b);
+    var evTxt = m.event ? '⚡ 이벤트' : kind.label;
+    var evCls = m.event ? 'c-n' : kind.cls;
+    var pend = pendingFor(courtNum, m.startedAt);
+    var startedAt = Number(m.startedAt) || now();
+    var el = now() - startedAt;
+    var tm = fmtElapsed(el);
+    var over = el >= 15 * 60000 ? ' over' : '';
+    var nmEls = function(arr){
+      return arr.map(function(p){ return '<div class="nm" data-nm>' + esc(p && p.name || '?') + '</div>'; }).join('');
+    };
+    var bottom;
+    if (pend){
+      var wTxt = pend.winner === 'A' ? '1팀' : '2팀';
+      var scTxt = pend.scoreProvided && pend.winScore != null && pend.loseScore != null
+        ? (pend.winScore + ' : ' + pend.loseScore) : '점수 없음';
+      bottom = '<div class="pendbar" data-pend="' + esc(pend.id) + '">⏳ ' + wTxt + ' 승리 접수됨 (' + esc(scTxt) + ') · 중앙 보드 반영 중</div>';
+    } else {
+      bottom = '<div class="btns">' +
+        '<button type="button" class="btn a" data-win="A" data-court="' + courtNum + '">🏆 1팀 승리</button>' +
+        '<button type="button" class="btn b" data-win="B" data-court="' + courtNum + '">🏆 2팀 승리</button>' +
+      '</div>';
+    }
+    return '<article class="card' + (pend ? ' pending' : '') + '" data-court="' + courtNum + '" data-start="' + startedAt + '">' +
+      '<div class="ch">' +
+        '<div class="chl"><span class="cnum ' + evCls + '" data-ev="' + esc(evTxt) + '">코트 ' + courtNum + '</span><span class="ev">' + esc(evTxt) + '</span></div>' +
+        '<div class="tm' + over + '"><span class="tdot"></span><span data-elapsed>' + tm + '</span></div>' +
+      '</div>' +
+      '<div class="teams">' +
+        '<div class="team a"><span class="tlbl a">1팀</span>' + nmEls(a) + '</div>' +
+        '<div class="vscol"><span class="vs">VS</span></div>' +
+        '<div class="team b"><span class="tlbl b">2팀</span>' + nmEls(b) + '</div>' +
+      '</div>' +
+      bottom +
+    '</article>';
+  }
+
+  function tipHTML(cellCount){
+    var pendN = serverList().length + localList().length;
+    var last = lastOkAt ? new Date(lastOkAt) : null;
+    var hh = last ? String(last.getHours()).padStart(2,'0') + ':' + String(last.getMinutes()).padStart(2,'0') + ':' + String(last.getSeconds()).padStart(2,'0') : '—';
+    return '<div class="tipcard">' +
+      '<div><h3>🔒 안전한 입력 전용 모드</h3><ul>' +
+        '<li>• 명단·대기열·자동매칭·초기화 버튼 <b>없음</b> (오조작 0%)</li>' +
+        '<li>• 전체 보드를 덮어쓰지 않고 <b>“코트 번호 · 승리 팀 · 점수” 신호만 전송</b></li>' +
+        '<li>• 좌/우 2대가 동시에 눌러도 <b>중앙 보드가 순서대로 모두 반영</b></li>' +
+        '<li>• 위 필터로 <b>좌측은 1·2·3코트만 / 우측은 4·5코트만</b> 크게 고정 가능</li>' +
+      '</ul></div>' +
+      '<div class="lastbox">마지막 확인 <b>' + hh + '</b> · 접수 대기 <b>' + pendN + '건</b> · 기준 점수 <b>' + targetScoreOf() + '점</b></div>' +
+    '</div>';
+  }
+
+  function fitNames(){
+    var names = document.querySelectorAll('#rmGrid .nm');
+    for (var i = 0; i < names.length; i++){
+      var el = names[i];
+      el.style.fontSize = '';
+      var max = window.innerWidth <= 640 ? 26 : 37;
+      var min = window.innerWidth <= 640 ? 16 : 20;
+      var fs = max;
+      /* 실측으로 넘치면 줄여요 */
+      for (var k = 0; k < 30 && fs >= min; k++){
+        el.style.fontSize = fs + 'px';
+        if (el.scrollWidth <= el.clientWidth + 0.5) break;
+        fs -= 1;
+      }
+    }
+  }
+
+  function renderGrid(force){
+    var grid = $('#rmGrid');
+    if (!snap){
+      if (grid.getAttribute('data-sig') !== 'loading'){
+        grid.setAttribute('data-sig', 'loading');
+        grid.removeAttribute('style');
+        grid.innerHTML = '<div class="loading">중앙 보드의 코트 현황을 불러오는 중…</div>';
+      }
+      return;
+    }
+    var cc = courtCountOf();
+    var list = filterCourts(cc);
+    var courts = Array.isArray(snap.courts) ? snap.courts : [];
+    var html = '';
+    var cellCount = 0;
+    list.forEach(function(n){
+      html += cardHTML(n, courts[n - 1] || null);
+      cellCount++;
+    });
+    /* 태블릿 전체 보기에서 빈 칸이 남으면 안전 안내 카드로 채움 (폰은 CSS로 숨김) */
+    if (filterMode === 'all' && cellCount > 0 && cellCount < 6){
+      html += tipHTML(cellCount);
+      cellCount++;
+    }
+    /* 그리드 행: 3칸 이하이면 한 줄, 4~6칸이면 2줄 */
+    var rows = cellCount <= 3 ? 'minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))';
+    if (cellCount > 6) rows = 'repeat(2, minmax(0,1fr))';
+    if (grid.getAttribute('data-rows') !== rows){ grid.setAttribute('data-rows', rows); grid.style.gridTemplateRows = rows; }
+    if (force || grid.getAttribute('data-sig') !== html){
+      grid.setAttribute('data-sig', html);
+      grid.innerHTML = html;
+      fitNames();
+    }
+  }
+
+  /* 1초마다 — 경과 시간 갱신 */
+  function tickTimers(){
+    var cards = document.querySelectorAll('#rmGrid .card[data-start]');
+    for (var i = 0; i < cards.length; i++){
+      var c = cards[i];
+      var st = parseInt(c.getAttribute('data-start'), 10) || 0;
+      var el = c.querySelector('[data-elapsed]');
+      if (!el || !st) continue;
+      var ms = now() - st;
+      el.textContent = fmtElapsed(ms);
+      var tm = el.parentNode;
+      if (tm) tm.classList.toggle('over', ms >= 15 * 60000);
+    }
+  }
+
+  /* ---------- 점수 확인 창 ---------- */
+  function closeScoreModal(){
+    var m = $('#rmScoreMask');
+    if (m) m.remove();
+    if (picker){ try { picker.destroy(); } catch(e){} }
+    picker = null; scoreCtx = null;
+  }
+
+  function openScoreModal(courtNum, side){
+    var m = snapshotCourt(courtNum);
+    if (!m) return;
+    var a = m.teamA || [], b = m.teamB || [];
+    var winArr = side === 'A' ? a : b;
+    var loseArr = side === 'A' ? b : a;
+    var winNames = winArr.map(function(p){ return p && p.name || '?'; });
+    var loseNames = loseArr.map(function(p){ return p && p.name || '?'; });
+    var target = targetScoreOf();
+    var winTag = side === 'A' ? '1팀' : '2팀';
+    closeScoreModal();
+
+    var mask = document.createElement('div');
+    mask.className = 'smask';
+    mask.id = 'rmScoreMask';
+    mask.innerHTML =
+      '<div class="smodal ' + (side === 'A' ? 'wa' : 'wb') + '" role="dialog" aria-modal="true" aria-label="승리 점수 확인">' +
+        '<div class="smh">' +
+          '<div class="sub">코트 ' + courtNum + ' · ' + winTag + ' 승리 (메인 보드 ' + target + '점 기준)</div>' +
+          '<h2>🎉 ' + esc(winNames.join(' · ')) + '님 승리 축하합니다!</h2>' +
+          '<button type="button" class="smx" aria-label="닫기">✕</button>' +
+        '</div>' +
+        '<div class="smb"><div id="rmScoreRoot"></div></div>' +
+        '<div class="smfoot">' +
+          '<button type="button" class="sbtn cancel" data-sa="cancel">취소</button>' +
+          '<button type="button" class="sbtn skip" data-sa="skip">점수 없이<br>승리만</button>' +
+          '<button type="button" class="sbtn ok" data-sa="ok" disabled>✅ ' + target + ' : ' + target + ' 반영</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(mask);
+    mask.addEventListener('click', function(e){ if (e.target === mask) closeScoreModal(); });
+
+    picker = window.WinScorePicker.mount($('#rmScoreRoot', mask), {
+      target: target, winSide: side, winNames: winNames, loseNames: loseNames
+    });
+    var okBtn = $('.sbtn.ok', mask);
+    picker.onChange(function(loser, equal){
+      okBtn.disabled = equal;
+      okBtn.textContent = '✅ ' + target + ' : ' + loser + ' 반영';
+    });
+    $('.smx', mask).addEventListener('click', closeScoreModal);
+    $('.sbtn.cancel', mask).addEventListener('click', closeScoreModal);
+
+    scoreCtx = {
+      court: courtNum, startedAt: Number(m.startedAt) || 0, side: side,
+      winNames: winNames, loseNames: loseNames,
+      event: m.event ? '이벤트' : kindOf(a, b).label,
+      target: target
+    };
+
+    $('.sbtn.skip', mask).addEventListener('click', function(){ submitScore(false); });
+    okBtn.addEventListener('click', function(){
+      if (!picker || picker.getLoser() >= target) return;
+      submitScore(true);
+    });
+    mask.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeScoreModal(); });
+    setTimeout(function(){ try { okBtn.focus({ preventScroll:true }); if (okBtn.disabled) $('.sbtn.cancel', mask).focus({ preventScroll:true }); } catch(e){} }, 30);
+  }
+
+  function snapshotCourt(courtNum){
+    if (!snap || !Array.isArray(snap.courts)) return null;
+    return snap.courts[courtNum - 1] || null;
+  }
+
+  function sourceForSubmit(){
+    if (filterMode === 'left') return 'left';
+    if (filterMode === 'right') return 'right';
+    if (urlSide) return urlSide;
+    return 'remote';
+  }
+
+  function newId(){
+    return 'wq_' + now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function postJson(obj){
+    var url = syncUrlNow();
+    if (!url) return Promise.resolve(false);
+    return fetch(url, {
+      method: 'POST', mode: 'no-cors', cache: 'no-store',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(obj)
+    }).then(function(){ return true; }).catch(function(){ return false; });
+  }
+
+  function submitScore(provided){
+    if (!scoreCtx) return;
+    var ctx = scoreCtx;
+    var ls = provided && picker ? picker.getLoser() : null;
+    var item = {
+      id: newId(), court: ctx.court, startedAt: ctx.startedAt, winner: ctx.side,
+      targetScore: ctx.target,
+      winScore: provided ? ctx.target : null, loseScore: provided ? ls : null,
+      scoreProvided: !!provided,
+      winNames: ctx.winNames, loseNames: ctx.loseNames,
+      event: ctx.event, source: sourceForSubmit(), at: now()
+    };
+    closeScoreModal();
+
+    if (serverWinq === false){
+      /* 예전 Code.gs — doPost 가 winq_* 를 모릅니다. 보내도 기록되지 않으니 조용히 안내 */
+      toast('Apps Script(Code.gs) 새 버전 배포 후 실시간 접수돼요.', 'warn', 4800);
+      return;
+    }
+    localPending[item.id] = item;
+    renderGrid();
+    postJson({ action: 'winq_add', item: item }).then(function(ok){
+      if (!ok){
+        delete localPending[item.id];
+        renderGrid();
+        toast('승리 접수를 보내지 못했어요 — 연결을 확인해 주세요.', 'err', 4000);
+        return;
+      }
+      /* 잠시 뒤 서버 큐를 확인 — 예전 서버면 여기서 안내 */
+      setTimeout(function(){
+        poll(true).then(function(){
+          if (serverWinq === false && localPending[item.id]){
+            delete localPending[item.id];
+            renderGrid();
+            toast('Apps Script(Code.gs) 새 버전 배포 후 실시간 접수돼요.', 'warn', 4800);
+          }
+        });
+      }, 1200);
+    });
+  }
+
+  /* ---------- 불러오기 ---------- */
+  function poll(manual){
+    if (polling) return Promise.resolve();
+    var url = syncUrlNow();
+    if (!url) return Promise.resolve();
+    polling = true;
+    lastTryAt = now();
+    if (manual){ var rb = $('#rmRefresh'); if (rb) rb.classList.add('spin'); }
+    return Promise.all([
+      jsonp(url, '').catch(function(){ return null; }),
+      jsonp(url, 'type=winq&').catch(function(){ return null; })
+    ]).then(function(res){
+      polling = false;
+      if (manual){ var rb2 = $('#rmRefresh'); if (rb2) rb2.classList.remove('spin'); }
+      var st = res[0], wq = res[1];
+      var okAny = false;
+      if (st && Array.isArray(st.courts)){
+        snap = st; okAny = true;
+      }
+      if (wq && wq.winq === true && Array.isArray(wq.items)){
+        serverWinq = true;
+        winqItems = wq.items;
+        dropLocalEcho();
+        okAny = true;
+      } else if (wq && (wq.v || Array.isArray(wq.courts))){
+        /* 예전 Code.gs — type=winq 를 무시하고 전체 현황을 돌려줌 */
+        serverWinq = false;
+        winqItems = [];
+        if (!snap){ snap = wq; okAny = true; }
+      } else if (st === null && wq === null){
+        lastErr = 'fail';
+      }
+      if (okAny){ lastOkAt = now(); lastErr = ''; }
+      render();
+    });
+  }
+
+  function render(){
+    renderBar();
+    renderGrid();
+    tickTimers();
+  }
+
+  /* ---------- 이벤트 ---------- */
+  $('#rmChips').addEventListener('click', function(e){
+    var b = e.target.closest('[data-filter]');
+    if (!b) return;
+    var m = b.getAttribute('data-filter');
+    if (m === 'custom') filterMode = 'custom';
+    else if (m === 'all' || m === 'left' || m === 'right'){ filterMode = m; saveFilter(); }
+    lastSig = '';
+    renderBar(); renderGrid(true);
+    try { localStorage.setItem(LAST_FILTER_SIDE_KEY, filterMode); } catch(err){}
+    if (urlSide) urlSide = '';   /* 수동으로 고르면 ?side 기본값은 해제 */
+  });
+  var LAST_FILTER_SIDE_KEY = 'badminton.matching.remote.side.v1';
+
+  $('#rmGrid').addEventListener('click', function(e){
+    var b = e.target.closest('[data-win]');
+    if (!b) return;
+    var courtNum = parseInt(b.getAttribute('data-court'), 10);
+    var side = b.getAttribute('data-win') === 'B' ? 'B' : 'A';
+    openScoreModal(courtNum, side);
+  });
+
+  $('#rmRefresh').addEventListener('click', function(){ poll(true); });
+
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden) poll();
+  });
+
+  setInterval(function(){ if (!document.hidden) poll(); }, 3000);
+  setInterval(function(){ if (!document.hidden){ tickTimers(); renderBar(); } }, 1000);
+
+  render();
+  poll(true);
+})();
+</script>
+</body>
+</html>

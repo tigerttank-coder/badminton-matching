@@ -1,4 +1,16 @@
-/* [테스트] 배드민턴 게임보드 — 일반용 테스트 베드(실전 보드 v79.15 복제 + 문구 '테스트') — 오프라인 실행용 서비스 워커 (v79.20)
+/* [테스트] 배드민턴 게임보드 — 일반용 테스트 베드(실전 보드 v79.15 복제 + 문구 '테스트') — 오프라인 실행용 서비스 워커 (v79.21)
+   ------------------------------------------------------------------
+   v79.21에서 바뀐 점 — 🏆 승리 리모컨(remote.html) · 투명 3×2 원격 승리 접수 카드 · 메인 보드 승리 확인 창 점수 드럼롤
+   · 새 파일 remote.html(승리 리모컨 전용 · 코트별 [1팀 승리]·[2팀 승리] → 점수 드럼롤(25:25 / 21:21 자동) → winq_add 접수)
+     · 공용 win-score.css · win-score.js(승리 점수 드럼롤 선택기 — 메인 보드 .modal.wincf 와 리모컨이 함께 사용) 를 캐시 목록에 추가.
+   · index.html — 4초마다 SYNC_URL?type=winq 대기 큐 확인 → 접수가 있는 '그 코트 자리'에만 투명 3×2(위 3·아래 3) 플로팅 카드
+     (바탕·빈 칸·상단 막대 없음 · 빈 칸은 아래 보드가 그대로 눌림 · 배지 [🔔 승리 접수 N건] 보이기/숨김 · 2건↑ [✨ N건 모두 반영]).
+     [✅ 확인 반영] → 기존 endCourt(idx, winner, score) 재사용 + winq_ack · history·winStats 에 승리 점수 저장(옛 기록 100% 호환) ·
+     ⋯ → 📊 오늘의 통계에 '득실' 칸(점수 기록 경기가 있을 때만) · ⋯ 메뉴에 [🏆 승리 리모컨 열기] 추가.
+     메인 보드 승리 확인 창(.modal.wincf) 자체에도 같은 점수 드럼롤(25:25·21:21 · −5/−1/+1 · [점수 없이 승리만]) 통합 — 리모컨 없이도 100% 동작.
+     수동(기본)·자동 운영(body.qwide) 코트 카드/버튼/대기열은 v79.20 그대로(픽셀 변화 0).
+   · apps-script/Code.gs — WINQ_KEY('matching_winq_v1') 대기 큐(최대 20건 · LockService) winq_add/winq_ack/winq_clear + doGet?type=winq
+     (Code.gs 는 script.google.com 에서 사용자가 [새 버전]으로 한 번 배포해야 실제 원격 접수가 동작 · 배포 전에도 보드/리모컨은 조용히 안내).
    ------------------------------------------------------------------
    v79.20에서 바뀐 점 — 📱 수동(기본) 화면 전용: 승리 버튼 2개를 카드 전체 폭 반반으로 넓게 + 글씨 확대
    · 사용자 지시(폰 캡처와 함께): "1팀 2팀 박스가 / 중간을 좀 마니 뛰운 느낌 인데. / 중간으로 붙여서 큰 박스 기준으로 / 중간을 좀 키워도 댈듯." → "자동은 좋아 지금도"
@@ -660,15 +672,18 @@
 */
 
 
-const VERSION = 'v79.20';
+const VERSION = 'v79.21';
 const CACHE = 'badminton-matching-' + VERSION;
 
-const PAGES = ['./index.html', './status.html', './survey.html'];
+const PAGES = ['./index.html', './status.html', './survey.html', './remote.html'];
 const ASSETS = [
   './',
   './index.html',
   './status.html',
   './survey.html',
+  './remote.html',
+  './win-score.css',
+  './win-score.js',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
@@ -689,7 +704,8 @@ function canon(href) {
 function isPage(url) {
   const p = url.pathname;
   return p.endsWith('/') || p.endsWith('/index.html') || p.endsWith('/status.html') ||
-         p.endsWith('/status') || p.endsWith('/survey.html') || p.endsWith('/survey');
+         p.endsWith('/status') || p.endsWith('/survey.html') || p.endsWith('/survey') ||
+         p.endsWith('/remote.html') || p.endsWith('/remote');
 }
 
 /* 응답을 캐시에 넣을 수 있는지 */
