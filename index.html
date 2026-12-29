@@ -1216,7 +1216,7 @@ table.brk td.tm small.tmev{color:var(--purple); font-size:8.5px}
 @media print{
   @page{margin:10mm}
   html,body{height:auto !important; overflow:visible !important; background:#fff !important; color:#000 !important; font-size:12px}
-  .top .tools,.mfix,.toastwrap,#modalRoot,.pmenu,.drawer-head .up,.mini,.end,.courtpick,.cpick,.qact,.filters,.sortsel,.seg{display:none !important}
+  .top .tools,.mfix,.toastwrap,#modalRoot,.pmenu,.drawer-head .up,.mini,.end,.winbtns,.courtpick,.cpick,.qact,.filters,.sortsel,.seg{display:none !important}
   .top{background:#fff !important; color:#000 !important; padding:0 0 6px; border-bottom:1.5px solid #000; display:block}
   .top .clock,.quick{display:none !important}
   .qchip{color:#000 !important; background:#f2f2f2 !important; border-color:#bbb !important}
@@ -1816,6 +1816,129 @@ table.brk td.bc.x{background:var(--purpleL)}
   .modal.resetx .mfoot .btn{min-height:54px; font-size:17px; padding:0 8px}
 }
 
+/* ===== v79.18 — 🏆 승리팀 버튼 · 승리 축하 확인 창(.modal.wincf) · 승률 통계(.wsx)
+   코트 카드 하단의 [종료] 1개를 [🏆 1팀 승리](파랑 #EFF6FF/#3B82F6/#1D4ED8) · [🏆 2팀 승리](초록 #ECFDF5/#10B981/#047857)
+   반반 2개로 바꿉니다. 1팀 = teamA(자동 운영: 왼쪽 / 수동: 위쪽 줄) · 2팀 = teamB(자동 운영: 오른쪽 / 수동: 아래쪽 줄). */
+.winbtns{display:grid; grid-template-columns:1fr 1fr; gap:4px; flex:0 0 auto; width:100%}
+.wbtn{font-family:inherit; font-weight:900; letter-spacing:-.3px; line-height:1.15; white-space:nowrap; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  border-radius:8px; min-height:34px; padding:6px 4px; font-size:12.5px; transition:transform .06s, background .12s}
+.wbtn:active{transform:scale(.97)}
+.wbtn.wa{background:#EFF6FF; border:1.5px solid #3B82F6; color:#1D4ED8}
+.wbtn.wa:hover{background:#DBEAFE}
+.wbtn.wb{background:#ECFDF5; border:1.5px solid #10B981; color:#047857}
+.wbtn.wb:hover{background:#D1FAE5}
+/* 수동 화면(기본 코트 카드): 이름(위) + 승리 버튼 2개(아래) */
+.court.live .cbody{flex-direction:column; align-items:stretch; gap:4px}
+.court.live .cbody .cn{flex:1 1 auto; min-height:0}
+@media (max-width:600px){
+  .wbtn{font-size:11px; min-height:30px; padding:4px 2px; border-radius:7px}
+}
+/* 자동 운영(body.qwide) — 기존 [종료] 높이 78 × --qu 그대로, 반반 2개 큰 버튼 */
+body.qwide .court .winbtns{gap:calc(var(--qu,1px) * 12)}
+body.qwide .court .wbtn{height:calc(var(--qu,1px) * 78); min-height:0; padding:0 calc(var(--qu,1px) * 6);
+  font-size:calc(var(--qu,1px) * 28); border-radius:calc(var(--qu,1px) * 16); border-width:calc(var(--qu,1px) * 2.5);
+  letter-spacing:-.5px; gap:calc(var(--qu,1px) * 8)}
+/* 다크 모드 — 파스텔 버튼은 그대로 두되 글자·테두리 대비만 살짝 올림 */
+@media (prefers-color-scheme: dark) and (min-width:901px){
+  body.qwide .court .wbtn.wa{background:#12233f; border-color:#3B82F6; color:#93C5FD}
+  body.qwide .court .wbtn.wb{background:#0d2a22; border-color:#10B981; color:#6EE7B7}
+}
+
+/* ---- 승리 축하 큰 확인 창 (.modal.wincf) — 1팀 승리 파랑(.wa) / 2팀 승리 초록(.wb) ---- */
+.modal.confirm-big.wincf{max-width:min(760px, 94vw); border-radius:20px}
+.modal.confirm-big.wincf .mhead{padding:20px 24px 14px; border-bottom-width:1px}
+.modal.confirm-big.wincf .mhead h2{font-size:30px; font-weight:900; letter-spacing:-.9px; line-height:1.25; padding-right:50px}
+.modal.confirm-big.wincf .mhead p{font-size:15px; margin-top:5px; line-height:1.5}
+.modal.confirm-big.wincf .mx{width:42px; height:42px; border-radius:12px; font-size:19px; right:14px; top:14px}
+.modal.confirm-big.wincf.wa .mhead{background:#EFF6FF; border-bottom-color:#BFDBFE}
+.modal.confirm-big.wincf.wa .mhead h2{color:#1D4ED8}
+.modal.confirm-big.wincf.wb .mhead{background:#ECFDF5; border-bottom-color:#A7F3D0}
+.modal.confirm-big.wincf.wb .mhead h2{color:#047857}
+.modal.confirm-big.wincf .mbody{padding:16px 24px 14px; font-size:17px; line-height:1.55}
+.wcf{display:flex; flex-direction:column; gap:12px}
+.wcf-teams{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:10px; align-items:stretch}
+.wcf-t{border:2px solid var(--line); border-radius:16px; padding:12px 10px; text-align:center; display:flex; flex-direction:column; gap:4px; justify-content:center; min-width:0}
+.wcf-t.wa{background:#EFF6FF; border-color:#3B82F6; color:#1D4ED8}
+.wcf-t.wb{background:#ECFDF5; border-color:#10B981; color:#047857}
+.wcf-t.lose{background:var(--panel2); border-color:var(--line); color:var(--ink2)}
+.wcf-tag{font-size:14px; font-weight:900; letter-spacing:-.2px}
+.wcf-nm{font-size:22px; font-weight:900; letter-spacing:-.6px; line-height:1.25; word-break:keep-all}
+.wcf-pill{font-size:15px; font-weight:900}
+.wcf-vs{align-self:center; font-size:17px; font-weight:900; color:var(--ink3)}
+.wcf-meta{font-size:17px; font-weight:800; color:var(--ink2); display:flex; justify-content:center; gap:6px 14px; flex-wrap:wrap; text-align:center}
+.wcf-meta b{color:var(--ink)}
+.wcf-note{font-size:15px; font-weight:700; color:var(--ink2); margin:0; text-align:center; line-height:1.5; word-break:keep-all}
+.wcf-note b{color:var(--ink)}
+.wcf-warn{background:var(--amberL); border:2px solid var(--amber); border-radius:12px; padding:10px 12px; font-size:15px; font-weight:800; color:var(--amber); text-align:center; word-break:keep-all; line-height:1.45}
+.modal.confirm-big.wincf .mfoot{display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:13px 24px calc(18px + env(safe-area-inset-bottom)); flex-wrap:nowrap}
+.modal.confirm-big.wincf .mfoot .btn{width:100%; justify-content:center; min-height:72px; padding:0 14px; border-radius:14px; font-size:22px; font-weight:900; letter-spacing:-.5px; white-space:normal; line-height:1.2}
+.modal.confirm-big.wincf .mfoot .btn.ghost{background:var(--panel2); border:2px solid var(--line); color:var(--ink)}
+.modal.confirm-big.wincf .mfoot .btn.ghost:hover{border-color:var(--ink3)}
+.modal.confirm-big.wincf .mfoot .btn.winc{grid-column:1 / -1; background:#fff; border:2px solid #f0b3ac; color:var(--red)}
+.modal.confirm-big.wincf .mfoot .btn.winok{grid-column:1 / -1; min-height:88px; font-size:30px; color:#fff; border:2px solid #2563EB; background:#3B82F6}
+.modal.confirm-big.wincf.wb .mfoot .btn.winok{border-color:#059669; background:#10B981}
+.modal.confirm-big.wincf.wa .mfoot .btn.winok:hover{background:#2563EB}
+.modal.confirm-big.wincf.wb .mfoot .btn.winok:hover{background:#059669}
+@media (prefers-color-scheme: dark){ .modal.confirm-big.wincf .mfoot .btn.winok{color:#fff} }
+@media (max-width:600px){
+  .modal.confirm-big.wincf{border-radius:16px}
+  .modal.confirm-big.wincf .mhead{padding:15px 15px 11px}
+  .modal.confirm-big.wincf .mhead h2{font-size:20px; padding-right:42px}
+  .modal.confirm-big.wincf .mhead p{font-size:12.5px}
+  .modal.confirm-big.wincf .mx{width:36px; height:36px; border-radius:10px; font-size:16px; right:11px; top:11px}
+  .modal.confirm-big.wincf .mbody{padding:12px 14px 10px; font-size:14.5px}
+  .wcf-tag{font-size:11.5px}
+  .wcf-nm{font-size:16px}
+  .wcf-pill{font-size:12px}
+  .wcf-vs{font-size:13px}
+  .wcf-meta{font-size:13px}
+  .wcf-note, .wcf-warn{font-size:12.5px}
+  .modal.confirm-big.wincf .mfoot{gap:8px; padding:10px 14px calc(13px + env(safe-area-inset-bottom))}
+  .modal.confirm-big.wincf .mfoot .btn{min-height:54px; font-size:16px; padding:0 8px}
+  .modal.confirm-big.wincf .mfoot .btn.winok{min-height:62px; font-size:20px}
+}
+
+/* ---- 🏆 승률 통계 패널 (.wsx — ⋯ → 📊 오늘의 통계 안 맨 위) ---- */
+.modal.statsx{max-width:min(920px, 96vw)}
+.wsx{display:flex; flex-direction:column; gap:10px}
+.wsx-tabs{display:flex; gap:8px}
+.wsx-tab{flex:1 1 auto; font-family:inherit; font-size:16px; font-weight:900; letter-spacing:-.3px; padding:11px 10px; border-radius:12px;
+  border:2px solid var(--line); background:var(--panel2); color:var(--ink2); cursor:pointer; white-space:nowrap}
+.wsx-tab.on{background:var(--green); border-color:var(--greenD); color:#fff}
+.wsx-chips{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.wsx-chlab{font-size:12px; font-weight:900; color:var(--ink3); margin-right:1px}
+.wsx-chip{font-family:inherit; font-size:13px; font-weight:900; padding:7px 11px; border-radius:999px; border:1.5px solid var(--line);
+  background:var(--panel); color:var(--ink2); cursor:pointer; white-space:nowrap}
+.wsx-chip.on{background:var(--greenL); border-color:var(--green); color:var(--greenD)}
+.wsx-kpi{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px}
+.wsx-kb{background:var(--panel2); border:1px solid var(--line2); border-radius:11px; padding:9px 10px; min-width:0}
+.wsx-kb .n{font-size:19px; font-weight:900; letter-spacing:-.5px; font-variant-numeric:tabular-nums; white-space:nowrap}
+.wsx-kb .l{font-size:10.5px; font-weight:800; color:var(--ink3); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.wsx-tblwrap{overflow-x:auto; -webkit-overflow-scrolling:touch; border:1.5px solid var(--line); border-radius:12px; background:var(--panel)}
+table.wsx-tbl{width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums}
+.wsx-tbl th{font-size:11.5px; font-weight:900; color:var(--ink3); text-align:center; padding:8px 4px; border-bottom:1.5px solid var(--line); white-space:nowrap; background:var(--panel2)}
+.wsx-tbl td{font-size:13.5px; font-weight:800; color:var(--ink); padding:8px 4px; border-bottom:1px solid var(--line2); text-align:center; white-space:nowrap}
+.wsx-tbl tr:last-child td{border-bottom:0}
+.wsx-tbl td.rk{font-weight:900; color:var(--ink3)}
+.wsx-tbl td.nm{text-align:left; font-weight:900; max-width:130px; overflow:hidden; text-overflow:ellipsis}
+.wsx-tbl td.w{color:#1D4ED8; font-weight:900}
+.wsx-tbl td.l{color:var(--red); font-weight:900}
+.wsx-tbl .ratebar{display:inline-block; width:64px; height:10px; border-radius:999px; background:var(--line2); vertical-align:middle; overflow:hidden; margin-right:6px}
+.wsx-tbl .ratebar i{display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#3B82F6,#10B981)}
+.wsx-empty{text-align:center; color:var(--ink3); font-size:13px; font-weight:700; padding:18px 8px; line-height:1.6}
+.wsx-sec{font-size:13px; font-weight:900; color:var(--ink3); letter-spacing:-.1px; margin:14px 2px 6px; border-top:1px solid var(--line2); padding-top:12px}
+@media (max-width:600px){
+  .wsx-tab{font-size:13.5px; padding:9px 4px}
+  .wsx-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wsx-kb .n{font-size:16px}
+  .wsx-tbl th{font-size:10px; padding:6px 2px}
+  .wsx-tbl td{font-size:11.5px; padding:6px 2px}
+  .wsx-tbl .pc-off{display:none}
+  .wsx-tbl .ratebar{width:34px; height:8px; margin-right:3px}
+  .wsx-tbl td.nm{max-width:64px}
+}
+
 </style>
 </head>
 <body>
@@ -2229,7 +2352,7 @@ function boardTitle(){ return CLUB_NAME + (state && state.meeting ? ' · ' + sta
 function save(opt){
   opt = opt || {};
   pauseSyncPhase();   /* v56 — 코트·대기열이 바뀌었으면 휴식 예약 ↔ 휴식중 전환 */
-  if (!opt.noTouch){ saveTouch(now()); snapshotRewards(); }   // v67 — 이 기기에서 바꿨을 때만 지금 모임 보상 칸을 덮어쓴다
+  if (!opt.noTouch){ saveTouch(now()); snapshotRewards(); snapshotWinStats(); }   // v67 보상 · v79.18 승패 원장도 지금 모임 칸을 덮어쓴다
   try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){ /* 저장 실패는 무시 */ }
   /* 서버 상태를 그대로 이어받은 직후에는 서버로 되돌려 보내지 않습니다(다른 기기의 더 새 상태를 덮어쓰지 않도록) */
   if (opt.noPush) publishLocalOnly();
@@ -2342,7 +2465,7 @@ function liveSnapshot(){
   return { v:1, at:localUpdatedAt || now(), pushedAt:now(), resetAt:boardResetAt, empty: bare, club:CLUB_NAME,
            meeting: bare ? '' : (state.meeting || ''), courtCount: bare ? 0 : courts.length,
            courts: bare ? [] : courts, courtReserved: bare ? [] : reserved, queue: bare ? [] : queue,
-           players: bare ? [] : players, rw:rewardForSync(), preEvents: bare ? [] : preEvents,
+           players: bare ? [] : players, rw:rewardForSync(), winStats:winStatsForSync(), preEvents: bare ? [] : preEvents,
            gamePoint: state.gamePoint === 21 ? 21 : 25 };   /* v67 — 1년 누적 보상 원장도 함께 · v79.8 한게임점수 */
 }
 /* 보상 원장(올해 누적 base · 지금 모임 cur.m)에 기록이 하나라도 있는지 — v79.17 */
@@ -2449,6 +2572,7 @@ function applyServerState(data, opt){
   if (sResetIn) serverResetAt = Math.max(serverResetAt, sResetIn);
   state = normalize(state);
   applyRewardsFromServer(data.rw);   /* v67 — 다른 기기의 1년 누적 보상 원장도 함께 이어받는다 */
+  applyWinStatsFromServer(data.winStats);   /* v79.18 — 다른 기기의 승패 원장도 함께 이어받는다 */
   rebuildIndex();
   pullOk = true;
   try { clearSel(); } catch(e){}
@@ -2481,8 +2605,10 @@ function wipeBoardKeepSettings(){
   state.sheetId = keep.sheetId || '';
   state.gamePoint = keep.gamePoint === 21 ? 21 : 25;
   state.rewards = emptyRewards();
+  state.winStats = emptyWinStats();   /* v79.18 — 승패(승률) 원장도 함께 비움 */
   state = normalize(state);
   rewardsAdoptedSid = '';
+  winAdoptedSid = '';
   undoStack.length = 0;
   pendingServer = null;
   pushAfterPull = false;
@@ -2491,12 +2617,14 @@ function wipeBoardKeepSettings(){
   rebuildIndex();
   saveRewardMirror();
   clearRewardsArchive();
+  saveWinMirror();
+  clearWinArchive();
 }
 /* 서버가 이 기기보다 새로 초기화됨 — 옛 기록을 서버로 올리지 않고 이 기기도 빈 상태로 맞춘다 */
 function adoptServerReset(resetAt, data, opt){
   opt = opt || {};
   var had = !!(state && (state.players.length || state.queue.length || courtMatches().length ||
-              hasRewardEntries() || state.meeting || boardResetAt));
+              hasRewardEntries() || hasWinEntries() || state.meeting || boardResetAt));
   try { Array.prototype.slice.call(document.querySelectorAll('#modalRoot .mask')).forEach(function(x){ x.remove(); }); } catch(e){}
   wipeBoardKeepSettings();
   saveResetAt(resetAt);
@@ -2515,9 +2643,11 @@ function adoptServerReset(resetAt, data, opt){
 /* 전체 초기화 때 서버로 보내는 빈 스냅숏 — 현황판(status.html)은 0코트·0대기·0명으로 그린다 */
 function resetEmptySnapshot(t){
   var rw = emptyRewards();
+  var ws = emptyWinStats();   /* v79.18 — 승패(승률) 원장도 빈 상태로 */
   return { v:1, empty:true, resetAt:t, club:CLUB_NAME, meeting:'',
            courts:[], courtReserved:[], queue:[], players:[], preEvents:[],
            rw:{ v:1, year:rw.year, base:{}, cur:{ sid:rw.cur.sid, date:'', t:0, m:{} } },
+           winStats:{ v:1, year:ws.year, base:{}, cur:{ sid:ws.cur.sid, date:'', t:0, m:{} } },
            at:t, pushedAt:t };
 }
 function sendEmptyReset(t){
@@ -2607,7 +2737,7 @@ function pullFromServer(opts){
       }
       legacyEmptyBlock = false;
       /* v79.17 — 이 기기도 완전히 빈 상태(인원·보상·모임명 없음)이고 resetAt 도 같으면 서버 빈 스냅숏을 그대로 둔다 */
-      if (isEmptyBoard() && !state.meeting && !hasRewardEntries()){
+      if (isEmptyBoard() && !state.meeting && !hasRewardEntries() && !hasWinEntries()){
         pushAfterPull = false;
         after({ ok:true, reason:'empty', players:0 }); return;
       }
@@ -2733,6 +2863,7 @@ function normalize(s){
   s.gamePoint = (parseInt(s.gamePoint, 10) === 21) ? 21 : 25;   /* v79.8 — 한게임점수 25점(기본) · 21점, 옛 저장본에 없으면 25 */
   if (!Array.isArray(s.history)) s.history = [];
   s.rewards = normRewards(s.rewards || loadRewardMirror());   /* v67 — 2급수↓ 보상 1년 누적 원장 */
+  s.winStats = normWinStats(s.winStats || loadWinMirror());   /* v79.18 — 승패(승률) 1년 누적 원장 */
   s.ui = s.ui || {};
   s.ui.sort = s.ui.sort || 'games';
   s.ui.gender = s.ui.gender || 'all';
@@ -2988,7 +3119,11 @@ function renderCourts(){
       '</div>' +
       '<div class="cbody">' +
         '<div class="cn">' + trow(a, 'r1') + '<div class="vs">VS</div>' + trow(b, 'r2') + '</div>' +
-        '<button class="end" data-act="end" data-court="' + i + '" aria-label="코트 ' + n + ' 경기 종료">종료</button>' +
+        /* v79.18 — [종료] 1개 → [🏆 1팀 승리](파랑) · [🏆 2팀 승리](초록) 반반 2개. 1팀 = teamA(왼쪽/위) · 2팀 = teamB(오른쪽/아래) */
+        '<div class="winbtns">' +
+          '<button class="wbtn wa" type="button" data-act="win" data-team="A" data-court="' + i + '" title="1팀(왼쪽·위) 승리로 저장" aria-label="코트 ' + n + ' 1팀 승리">🏆 1팀 승리</button>' +
+          '<button class="wbtn wb" type="button" data-act="win" data-team="B" data-court="' + i + '" title="2팀(오른쪽·아래) 승리로 저장" aria-label="코트 ' + n + ' 2팀 승리">🏆 2팀 승리</button>' +
+        '</div>' +
       '</div>' +
       (rv ? '<div class="cres">' +
         '<div class="cres-top"><span class="cresb">⚡ 이벤트 예약</span>' +
@@ -4138,9 +4273,10 @@ function finishAutoOperate(){
   return true;
 }
 
-/* 경기 종료 — 잘못 투입해 바로 내린 경기는 게임 수에 넣지 않는다(5분 미만) */
+/* 경기 종료 — 잘못 투입해 바로 내린 경기는 게임 수에 넣지 않는다(5분 미만)
+   v79.18 — winner: 'A'|'B'(승리팀 저장) | null(승패 없이 종료). 5분 미만(tooShort)은 winner 없이 short 로만 기록(승률 분모 제외) */
 var MIN_GAME_SEC = 300;          // 경기 경과 5분(300초) 이상일 때만 게임 수 +1
-function endCourt(idx){
+function endCourt(idx, winner){
   var m = state.courts[idx];
   if (!m) return;
   pushUndo();
@@ -4151,6 +4287,7 @@ function endCourt(idx){
   var excluded = m.countGame === false;            // 이벤트 '게임 수 제외'
   var counted = !tooShort && !excluded;
   var countLabel = excluded ? '게임 수 제외' : (tooShort ? '게임 수 변동 없음 (5분 미만)' : '게임 수 +1');
+  var winSide = (!tooShort && (winner === 'A' || winner === 'B')) ? winner : null;   /* v79.18 — 승리팀(5분 미만이면 기록 안 함) */
   ids.forEach(function(id){
     var p = P(id);
     if (!p) return;
@@ -4165,7 +4302,8 @@ function endCourt(idx){
   state.history.push({
     id: uid('h'), court: idx+1, at: t, event: !!m.event, counted: counted,
     short: tooShort, elapsedSec: elapsedSec,
-    teamA: m.teamA.slice(), teamB: m.teamB.slice(), startedAt: m.startedAt
+    teamA: m.teamA.slice(), teamB: m.teamB.slice(), startedAt: m.startedAt,
+    winner: winSide   /* v79.18 — 'A'(1팀 승) · 'B'(2팀 승) · null(승패 없이 종료·5분 미만 취소) */
   });
   if (state.history.length > 200) state.history = state.history.slice(-200);
   state.courts[idx] = null;
@@ -4193,51 +4331,79 @@ function endCourt(idx){
   /* 대진표 마지막 경기였고 대기열·코트가 모두 비었으면 수동 매칭 화면으로 넘어갑니다 */
   var autoDone = (m.mode === 'bracket') ? finishAutoOperate() : false;
   save(); render();
+  if (winSide){
+    var wn = (winSide === 'A' ? m.teamA : m.teamB).map(function(id){ var pp = P(id); return pp ? pp.name : '?'; }).join(' · ');
+    toast('🏆 ' + (winSide === 'A' ? '1팀' : '2팀') + ' 승리 저장 — ' + wn + ' (+1승)', { kind:'ok', ms:2800 });
+  }
   if (autoDone){
     toast('자동대진이 완료되었습니다.', { kind:'ok', ms:4000 });
     speak('자동대진이 완료되었습니다. 수동 매칭으로 바뀌었습니다.');
   }
 }
 
-/* [종료] 실수 방지 — 코트 번호·4명 이름·경과 시간을 보여 주고 [경기 종료]를 눌러야 실제로 끝난다 */
-function confirmEndCourt(idx){
+/* v79.18 — [🏆 1팀 승리] / [🏆 2팀 승리] → 승리 축하 큰 확인 창(.modal.wincf)
+   · 🎉 확인 (승리 저장) → endCourt(idx, side): 이긴 팀 2명 +1승 · 진 팀 2명 +1패(history.winner) + 코트 종료·대기열 투입은 기존 흐름 그대로
+   · 승패 없이 종료 → endCourt(idx, null): 승률 분모에서 제외
+   · 닫기 (계속 경기) → 아무것도 바꾸지 않고 닫음
+   · 5분 미만 경기면 기존처럼 [경기 취소 (승패·게임수 미반영)] 버튼을 함께 두고, 승리 저장도 게임수·승패 기록에 들어가지 않는다(short) */
+function confirmWinCourt(idx, side){
   var m = state.courts[idx];
   if (!m) return;
+  var winSide = side === 'B' ? 'B' : 'A';
   var nm = function(ids){ return ids.map(function(id){ return esc(P(id) ? P(id).name : '?'); }).join(' · '); };
+  var winIds = winSide === 'A' ? m.teamA : m.teamB;
+  var loseIds = winSide === 'A' ? m.teamB : m.teamA;
+  var winNames = nm(winIds), loseNames = nm(loseIds);
+  var winTag = winSide === 'A' ? '1팀' : '2팀';
+  var loseTag = winSide === 'A' ? '2팀' : '1팀';
   var elapsedSec = Math.max(0, Math.floor((now() - (m.startedAt || now())) / 1000));
   var tooShort = elapsedSec < MIN_GAME_SEC;
   var rsvNext = courtReservationAt(idx);
-  /* v79.12 — 종료 확인 창은 태블릿에서 아주 누르기 편하게 큰 글씨·큰 버튼(.confirm-big)으로 연다.
-     다른 확인 창(askConfirm 기본)은 그대로 작게 유지되고, 이 확인 창만 big: true 다. */
+  var nextNote =
+    (rsvNext && !pauseOn() && !readyOn()
+      ? '종료하면 <b>예약된 이벤트 경기</b>(' + esc(courtResName(rsvNext)) + ')가 <b>' + (idx+1) + '번 코트로 바로 입장</b>해요.'
+      : (state.feedMode === 'auto' && state.queue.length
+      ? '종료하면 <b>대기열 1순위가 ' + (idx+1) + '번 코트로 바로 입장</b>해요.'
+      : (m.mode === 'bracket' && !state.queue.length && state.courts.filter(function(c){ return !!c; }).length <= 1
+          ? '대진표 <b>마지막 경기</b>예요. 종료하면 <b>수동 매칭</b> 화면으로 돌아가요.'
+          : '종료하면 이 4명은 대기 명단으로 돌아가요.')));
   var html =
-    '<div class="endcf">' +
-      '<div class="endcf-teams">' +
-        '<div class="endcf-team">' + nm(m.teamA) + '</div>' +
-        '<div class="endcf-vs">VS</div>' +
-        '<div class="endcf-team">' + nm(m.teamB) + '</div>' +
+    '<div class="wcf">' +
+      '<div class="wcf-teams">' +
+        '<div class="wcf-t ' + (winSide === 'A' ? 'wa' : 'lose') + '">' +
+          '<div class="wcf-tag">1팀 · ' + (winSide === 'A' ? '🏆 승리' : '패배') + '</div>' +
+          '<div class="wcf-nm">' + nm(m.teamA) + '</div>' +
+          '<div class="wcf-pill">' + (winSide === 'A' ? '+1승' : '+1패') + '</div>' +
+        '</div>' +
+        '<div class="wcf-vs">VS</div>' +
+        '<div class="wcf-t ' + (winSide === 'B' ? 'wb' : 'lose') + '">' +
+          '<div class="wcf-tag">2팀 · ' + (winSide === 'B' ? '🏆 승리' : '패배') + '</div>' +
+          '<div class="wcf-nm">' + nm(m.teamB) + '</div>' +
+          '<div class="wcf-pill">' + (winSide === 'B' ? '+1승' : '+1패') + '</div>' +
+        '</div>' +
       '</div>' +
-      '<div class="endcf-meta">' +
-        '<span style="word-break:keep-all;text-align:center">⏱ 경과 <b>' + fmtElapsed(elapsedSec * 1000) + '</b>' +
-          (m.countGame === false ? ' · 게임 수 제외'
-            : (tooShort ? '<br>5분 미만이라 게임 수에 포함되지 않아요' : ' · 게임 수 +1')) + '</span>' +
+      '<div class="wcf-meta">' +
+        '<span>⏱ 경과 <b>' + fmtElapsed(elapsedSec * 1000) + '</b></span>' +
+        '<span>' + (m.countGame === false ? '게임 수 제외' : (tooShort ? '5분 미만' : '게임 수 +1')) + '</span>' +
         (m.event ? '<span>⚡ 이벤트 경기</span>' : '') +
         (rsvNext ? '<span>⚡ 이벤트 예약 있음</span>' : '') +
       '</div>' +
-      '<p class="note endcf-note">' +
-        (rsvNext && !pauseOn() && !readyOn()
-          ? '종료하면 <b>예약된 이벤트 경기</b>(' + esc(courtResName(rsvNext)) + ')가 <b>' + (idx+1) + '번 코트로 바로 입장</b>합니다. 일반 대기열은 그대로예요.'
-          : (state.feedMode === 'auto' && state.queue.length
-          ? '종료하면 <b>대기열 1순위가 ' + (idx+1) + '번 코트로 바로 입장</b>합니다.'
-          : (m.mode === 'bracket' && !state.queue.length && state.courts.filter(function(c){ return !!c; }).length <= 1
-              ? '대진표 <b>마지막 경기</b>예요. 종료하면 <b>수동 매칭</b> 화면으로 돌아갑니다.'
-              : '종료하면 이 4명은 대기 명단으로 돌아갑니다.'))) +
-      '</p>' +
+      (tooShort
+        ? '<div class="wcf-warn">⏱ 5분 미만 경기예요 — 승리 저장을 눌러도 <b>게임 수·승패 기록에 들어가지 않아요</b>.<br>실수로 투입한 경기라면 [경기 취소 (승패·게임수 미반영)]로 깔끔하게 되돌리세요.</div>'
+        : '<p class="wcf-note">확인하면 <b>' + winTag + ' ' + winNames + '</b> 두 명은 <b>+1승</b> · <b>' + loseTag + ' ' + loseNames + '</b> 두 명은 <b>+1패</b>로 기록되고 경기가 종료돼요.<br>' + nextNote + '</p>') +
     '</div>';
-  askConfirm({
-    title: (idx+1) + '번 코트 경기를 종료할까요?',
-    bodyHtml: html,
-    ok: '경기 종료', cancel: '취소', danger: true, big: true
-  }).then(function(yes){ if (yes) endCourt(idx); });
+  var actions = [
+    { label:'닫기 (계속 경기)', kind:'ghost', onClick:function(c){ c(); } },
+    { label:'승패 없이 종료', kind:'ghost', onClick:function(c){ c(); endCourt(idx, null); } }
+  ];
+  if (tooShort) actions.push({ label:'경기 취소 (승패·게임수 미반영)', kind:'winc', onClick:function(c){ c(); endCourt(idx, null); } });
+  actions.push({ label:'🎉 확인 (승리 저장)', kind:'winok', onClick:function(c){ c(); endCourt(idx, winSide); } });
+  openModal({
+    title:'🎉 ' + winNames + '님 승리 축하합니다!',
+    sub:(idx+1) + '번 코트 · ' + winTag + ' 승리 저장',
+    big:true, cls:'wincf ' + (winSide === 'A' ? 'wa' : 'wb'),
+    body:html, actions:actions
+  });
 }
 
 function cancelCourt(idx){
@@ -9041,6 +9207,266 @@ function applyRewardsFromServer(rin){
   saveRewardMirror();
   return true;
 }
+
+/* ===== v79.18 🏆 승패(승률) 기록 =====
+   · history 항목 winner:'A'|'B'|null — 'A' = 1팀(teamA) 승리 · 'B' = 2팀(teamB) 승리 · null = 승패 없이 종료/5분 미만 취소
+   · '오늘 정모' 승률 = state.history(오늘·5분 이상·winner 있음) → 현재 명단(state.players, 테스트 인원 포함) 기준으로 바로 집계
+   · '연간 누적' 원장 state.winStats — 2급수↓ 보상 원장과 같은 모양(base + cur.m · 키 '이름|전화 뒤 4자리', 없으면 '이름')
+     · 이 기기 미러 localStorage(badminton.matching.winstats.v1) + 현황 동기화 스냅숏(winStats)으로 다른 기기에도 이어짐
+     · 🧹 모임 종료 때 지금 모임 칸을 올해 누적(base)에 한 번 합산 · 해가 바뀌면 새 해 기준(지난 해는 보관함)
+     · 🧨 전체 초기화 때 함께 비움 */
+var LS_WIN = 'badminton.matching.winstats.v1';
+var LS_WIN_ARCHIVE = 'badminton.matching.winstats.archive.v1';
+var winAdoptedSid = '';
+function normWinMap(m){
+  var out = {};
+  if (!m || typeof m !== 'object') return out;
+  Object.keys(m).forEach(function(k){
+    if (!k || k.length > 60) return;
+    var v = m[k];
+    if (!Array.isArray(v)) return;
+    var w = Math.max(0, parseInt(v[0], 10) || 0), l = Math.max(0, parseInt(v[1], 10) || 0);
+    if (w > 0 || l > 0) out[k] = [w, l];
+  });
+  return out;
+}
+function newWinSession(){ return { sid: uid('w'), date: '', t: 0, m: {} }; }
+function normWinStats(r){
+  r = (r && typeof r === 'object') ? r : {};
+  r.v = 1;
+  r.year = parseInt(r.year, 10) || (new Date()).getFullYear();
+  r.base = normWinMap(r.base);
+  var cur = (r.cur && typeof r.cur === 'object') ? r.cur : {};
+  r.cur = {
+    sid: (typeof cur.sid === 'string' && cur.sid) ? cur.sid : uid('w'),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(String(cur.date || '')) ? String(cur.date) : '',
+    t: parseInt(cur.t, 10) || 0,
+    m: normWinMap(cur.m)
+  };
+  return r;
+}
+function emptyWinStats(){ return normWinStats({ year: (new Date()).getFullYear() }); }
+function saveWinMirror(){ try { if (state && state.winStats) localStorage.setItem(LS_WIN, JSON.stringify(state.winStats)); } catch(e){} }
+function loadWinMirror(){
+  try {
+    var raw = localStorage.getItem(LS_WIN);
+    if (!raw) return null;
+    var r = JSON.parse(raw);
+    if (!r || typeof r !== 'object') return null;
+    return normWinStats(r);
+  } catch(e){ return null; }
+}
+function archiveWinStats(year, base){
+  try {
+    var raw = localStorage.getItem(LS_WIN_ARCHIVE);
+    var all = raw ? JSON.parse(raw) : {};
+    if (!all || typeof all !== 'object') all = {};
+    if (base && Object.keys(base).length) all[String(year)] = base;
+    localStorage.setItem(LS_WIN_ARCHIVE, JSON.stringify(all));
+  } catch(e){}
+}
+function clearWinArchive(){ try { localStorage.removeItem(LS_WIN_ARCHIVE); } catch(e){} }
+function winTodayStart(){ var d = new Date(); d.setHours(0,0,0,0); return d.getTime(); }
+/* 오늘 정모 승패 — state.history 중 오늘·5분 이상·winner 가 있는 경기. 선수 id → { w, l } */
+function winTodayByPid(){
+  var out = {};
+  var t0 = winTodayStart();
+  (state.history || []).forEach(function(h){
+    if (!h || h.short || (h.winner !== 'A' && h.winner !== 'B')) return;
+    if (h.at < t0) return;
+    var W = h.winner === 'A' ? h.teamA : h.teamB;
+    var L = h.winner === 'A' ? h.teamB : h.teamA;
+    (W || []).forEach(function(id){ (out[id] || (out[id] = { w:0, l:0 })).w += 1; });
+    (L || []).forEach(function(id){ (out[id] || (out[id] = { w:0, l:0 })).l += 1; });
+  });
+  return out;
+}
+/* 오늘 경기 수 — 승패 기록(decided) · 승패 없이 종료(undecided) · 5분 미만 취소(short, 승률 분모 제외) */
+function winTodayCounts(){
+  var t0 = winTodayStart();
+  var decided = 0, undecided = 0, shortN = 0;
+  (state.history || []).forEach(function(h){
+    if (!h || h.at < t0) return;
+    if (h.short) { shortN++; return; }
+    if (h.winner === 'A' || h.winner === 'B') decided++; else undecided++;
+  });
+  return { decided: decided, undecided: undecided, short: shortN };
+}
+/* 지금 모임 칸(cur)을 현재 보드 상태로 덮어쓴다 — 보상 원장(snapshotRewards)과 같은 규칙 */
+function snapshotWinStats(){
+  if (!state || !state.winStats) return;
+  var ws = state.winStats;
+  var players = (state.players || []);
+  if (!players.length) return;                 // 빈 보드(모임 종료 직후·명단 비움)면 마지막 칸 그대로
+  if (!ws.cur.date){
+    var today = todayStr();
+    var yr = parseInt(today.slice(0, 4), 10) || ws.year;
+    if (ws.year !== yr){ archiveWinStats(ws.year, ws.base); ws.year = yr; ws.base = {}; }
+    ws.cur.date = today;
+  }
+  var by = winTodayByPid();
+  var m = {};
+  players.forEach(function(p){
+    var k = rewardKey(p); if (!k) return;
+    var t = by[p.id];
+    if (t && (t.w > 0 || t.l > 0)) m[k] = [t.w, t.l];
+  });
+  /* 다른 기기에서 이어받은 모임 칸이면 이 기기에는 그 경기 기록이 없을 수 있어 기존 값과 큰 쪽을 쓴다 */
+  if (ws.cur.sid === winAdoptedSid){
+    Object.keys(ws.cur.m || {}).forEach(function(k){
+      var o = ws.cur.m[k] || [0, 0], n = m[k] || [0, 0];
+      var w = Math.max(o[0] || 0, n[0] || 0), l = Math.max(o[1] || 0, n[1] || 0);
+      if (w > 0 || l > 0) m[k] = [w, l];
+    });
+  }
+  ws.cur.m = m;
+  ws.cur.t = now();
+  saveWinMirror();
+}
+/* 🧹 모임 종료 — 지금 모임 칸을 올해 누적(base)에 딱 한 번 합산하고 새 모임 칸을 연다 (올해 누적 유지) */
+function sealWinStats(){
+  if (!state || !state.winStats) return;
+  var ws = state.winStats;
+  snapshotWinStats();
+  var m = (ws.cur && ws.cur.m) || {};
+  Object.keys(m).forEach(function(k){
+    var b = ws.base[k] || (ws.base[k] = [0, 0]);
+    b[0] += m[k][0] || 0; b[1] += m[k][1] || 0;
+  });
+  ws.cur = newWinSession();
+  winAdoptedSid = '';
+  saveWinMirror();
+}
+/* 연간 누적(base + cur.m) — key → { w, l } */
+function winYearTotals(){
+  var out = {};
+  var ws = state && state.winStats;
+  if (!ws) return out;
+  var add = function(src){
+    Object.keys(src || {}).forEach(function(k){
+      var v = src[k] || [0, 0];
+      var o = out[k] || (out[k] = { w:0, l:0 });
+      o.w += v[0] || 0; o.l += v[1] || 0;
+    });
+  };
+  add(ws.base);
+  add(ws.cur && ws.cur.m);
+  return out;
+}
+function hasWinEntries(){
+  var ws = state && state.winStats;
+  if (!ws) return false;
+  return Object.keys(ws.base || {}).length > 0 || Object.keys((ws.cur && ws.cur.m) || {}).length > 0;
+}
+/* 현황 동기화(liveSnapshot)에 싣는 승패 원장 */
+function winStatsForSync(){
+  var ws = normWinStats(state && state.winStats);
+  return { v: 1, year: ws.year, base: ws.base, cur: ws.cur };
+}
+/* 다른 기기에서 받은 승패 원장 — 서버 보드를 이어받을 때 함께 이어받는다 */
+function applyWinStatsFromServer(rin){
+  if (!rin || typeof rin !== 'object') return false;
+  var inc = normWinStats(rin);
+  if (!state.winStats) state.winStats = normWinStats(null);
+  var ws = state.winStats;
+  if (Object.keys(inc.base).length) ws.base = inc.base;
+  ws.year = inc.year;
+  ws.cur = inc.cur;
+  winAdoptedSid = inc.cur.sid;
+  saveWinMirror();
+  return true;
+}
+/* 승률 통계 표 데이터 — 오늘 정모: 현재 명단 전원(테스트 인원 포함) / 연간 누적: 승패 원장 */
+function winRateRows(tab){
+  var out = [];
+  if (tab === 'year'){
+    var led = winYearTotals();
+    var rt = rewardTotals();
+    var cur = {};
+    (state.players || []).forEach(function(p){ cur[rewardKey(p)] = p; });
+    Object.keys(led).forEach(function(k){
+      var v = led[k] || [0, 0];
+      var p = cur[k] || cur[String(k).split('|')[0]];
+      out.push({ name: String(k).split('|')[0], level: p ? p.level : '-', w: v.w || 0, l: v.l || 0, games: (v.w || 0) + (v.l || 0), rw: (rt[k] && rt[k].down) || 0, key: k });
+    });
+  } else {
+    var by = winTodayByPid();
+    var rt2 = rewardTotals();
+    (state.players || []).forEach(function(p){
+      var t = by[p.id] || { w:0, l:0 };
+      var rw = rewardOf(rt2, p);
+      out.push({ name: p.name, level: p.level, w: t.w, l: t.l, games: t.w + t.l, rw: rw.down || 0, key: rewardKey(p) });
+    });
+  }
+  return out;
+}
+function winRateSorted(tab, sort, min){
+  var rows = winRateRows(tab).filter(function(r){ return r.games >= (min || 0); });
+  rows.forEach(function(r){ r.rate = r.games ? (Math.round(r.w * 1000 / r.games) / 10) : 0; });
+  rows.sort(function(a, b){
+    if (sort === 'wins') return (b.w - a.w) || (b.rate - a.rate) || (b.games - a.games) || a.name.localeCompare(b.name, 'ko');
+    if (sort === 'games') return (b.games - a.games) || (b.w - a.w) || (b.rate - a.rate) || a.name.localeCompare(b.name, 'ko');
+    return (b.rate - a.rate) || (b.games - a.games) || (b.w - a.w) || a.name.localeCompare(b.name, 'ko');
+  });
+  return rows;
+}
+function winRateTableHTML(st){
+  var rows = winRateSorted(st.tab, st.sort, st.min);
+  var minLab = st.min === 0 ? '전체' : (st.min === 3 ? '3경기↑' : '1경기↑');
+  var kpi;
+  if (st.tab === 'year'){
+    var led = winYearTotals();
+    var keys = Object.keys(led), wins = 0;
+    keys.forEach(function(k){ wins += (led[k].w || 0); });
+    kpi = [
+      { l:'승패 기록 경기', n: wins + '경기' },
+      { l:'승패 미기록 종료', n: '—' },
+      { l:'참여 인원', n: keys.length + '명' },
+      { l:'최소 경기 필터', n: minLab }
+    ];
+  } else {
+    var c = winTodayCounts();
+    kpi = [
+      { l:'승패 기록 경기', n: c.decided + ' / ' + (c.decided + c.undecided) + '경기' },
+      { l:'승패 미기록 종료', n: c.undecided + '경기' },
+      { l:'참여 인원', n: (state.players || []).length + '명' },
+      { l:'최소 경기 필터', n: minLab }
+    ];
+  }
+  var kpiHtml = kpi.map(function(k){
+    return '<div class="wsx-kb"><div class="n">' + esc(k.n) + '</div><div class="l">' + esc(k.l) + '</div></div>';
+  }).join('');
+  var tableHtml;
+  if (!rows.length){
+    tableHtml = '<div class="wsx-empty">' +
+      (st.tab === 'year'
+        ? '아직 연간 승패 기록이 없어요.<br>경기를 마치고 [🏆 1팀 승리] · [🏆 2팀 승리]로 승리팀을 저장하면 여기에 승률이 쌓입니다.'
+        : '아직 승패가 기록된 경기가 없어요.<br>코트 카드에서 [🏆 1팀 승리] · [🏆 2팀 승리]를 누르고 확인하면 승률이 여기에 나타납니다.') +
+      (st.min > 0 ? '<br>최소 경기 필터를 [전체]로 바꾸면 0경기 선수도 볼 수 있어요.' : '') +
+      '</div>';
+  } else {
+    var trs = rows.map(function(r, i){
+      var pct = r.games ? r.rate : 0;
+      return '<tr>' +
+        '<td class="rk">' + (i + 1) + '</td>' +
+        '<td class="nm" title="' + esc(r.name) + '">' + esc(r.name) + '</td>' +
+        '<td>' + esc(r.level || '-') + '</td>' +
+        '<td>' + r.games + '</td>' +
+        '<td class="w">' + r.w + '</td>' +
+        '<td class="l">' + r.l + '</td>' +
+        '<td>' + (r.rw > 0 ? r.rw + '회' : '–') + '</td>' +
+        '<td><span class="ratebar"><i style="width:' + Math.round(pct) + '%"></i></span>' + (r.games ? r.rate.toFixed(1) + '%' : '–') + '</td>' +
+      '</tr>';
+    }).join('');
+    tableHtml = '<table class="wsx-tbl"><thead><tr>' +
+      '<th>순위</th><th style="text-align:left">이름</th><th>급수</th>' +
+      '<th>승패<span class="pc-off"> 경기</span></th><th>승</th><th>패</th>' +
+      '<th>2급수↓<span class="pc-off"> 보상</span></th><th>승률</th>' +
+      '</tr></thead><tbody>' + trs + '</tbody></table>';
+  }
+  return { kpiHtml: kpiHtml, tableHtml: tableHtml };
+}
+
 function queueHasPlayer(qIdx, pid){
   var q = state.queue[qIdx];
   return !!q && q.teamA.concat(q.teamB).indexOf(pid) >= 0;
@@ -10893,8 +11319,31 @@ function openStats(){
   var maxGames = ps.reduce(function(s, p){ return Math.max(s, p.games || 0); }, 0);
   var today = new Date(); today.setHours(0,0,0,0);
   var todayMatches = state.history.filter(function(h){ return h.at >= today.getTime(); }).length;
+  var year = new Date().getFullYear();
 
-  var body =
+  /* v79.18 — 맨 위에 🏆 승률 통계 패널(.wsx)을 추가하고, 기존 오늘의 통계는 그 아래에 그대로 둡니다. */
+  var body = document.createElement('div');
+  body.innerHTML =
+    '<div class="wsx" id="wsxRoot">' +
+      '<div class="wsx-tabs">' +
+        '<button type="button" class="wsx-tab on" data-wstab="today">🏆 오늘 정모</button>' +
+        '<button type="button" class="wsx-tab" data-wstab="year">' + year + ' 연간 누적</button>' +
+      '</div>' +
+      '<div class="wsx-chips">' +
+        '<span class="wsx-chlab">정렬</span>' +
+        '<button type="button" class="wsx-chip on" data-wssort="rate">승률순</button>' +
+        '<button type="button" class="wsx-chip" data-wssort="wins">승수순</button>' +
+        '<button type="button" class="wsx-chip" data-wssort="games">경기수순</button>' +
+        '<span class="wsx-chlab" style="margin-left:8px">최소 경기</span>' +
+        '<button type="button" class="wsx-chip" data-wsmin="0">전체</button>' +
+        '<button type="button" class="wsx-chip on" data-wsmin="1">1경기↑</button>' +
+        '<button type="button" class="wsx-chip" data-wsmin="3">3경기↑</button>' +
+      '</div>' +
+      '<div class="wsx-kpi" id="wsxKpi"></div>' +
+      '<div class="wsx-tblwrap" id="wsxTblWrap"></div>' +
+      '<p class="note" style="margin:0">5분 미만 취소·승패 없이 종료 경기는 승률 분모에서 제외 · 회원 실시간 현황(status.html) 기본 비공개</p>' +
+    '</div>' +
+    '<p class="wsx-sec">📊 오늘의 현황 통계</p>' +
     '<div class="statgrid">' +
       '<div class="statbox"><div class="n">' + ps.length + '</div><div class="l">전체 회원</div></div>' +
       '<div class="statbox"><div class="n">' + playing + '</div><div class="l">코트에서 경기 중</div></div>' +
@@ -10929,7 +11378,29 @@ function openStats(){
     ]) +
     '<p class="note" style="margin-top:12px">가장 많이 뛴 회원 <b>' + maxGames + '게임</b> · 회원당 평균 <b>' +
       (ps.length ? (totalGames / ps.length).toFixed(1) : '0') + '게임</b></p>';
-  openModal({ title:'📊 오늘의 통계', sub:'지금 보드에 올라와 있는 명단 기준입니다.', wide:true, body: body, actions:[{ label:'닫기', kind:'ghost' }] });
+
+  var m = openModal({ title:'📊 오늘의 통계', sub:'위쪽 🏆 승률은 오늘 정모·연간 누적 승패 기준, 아래는 지금 보드에 올라와 있는 명단 기준입니다.', wide:true, cls:'statsx', body: body, actions:[{ label:'닫기', kind:'ghost' }] });
+
+  var wsSt = { tab:'today', sort:'rate', min:1 };
+  var root = $('#wsxRoot', body);
+  var paint = function(){
+    var r = winRateTableHTML(wsSt);
+    $('#wsxKpi', root).innerHTML = r.kpiHtml;
+    $('#wsxTblWrap', root).innerHTML = r.tableHtml;
+    $$('.wsx-tab', root).forEach(function(b){ b.classList.toggle('on', b.dataset.wstab === wsSt.tab); });
+    $$('[data-wssort]', root).forEach(function(b){ b.classList.toggle('on', b.dataset.wssort === wsSt.sort); });
+    $$('[data-wsmin]', root).forEach(function(b){ b.classList.toggle('on', parseInt(b.dataset.wsmin, 10) === wsSt.min); });
+  };
+  root.addEventListener('click', function(e){
+    var t = e.target.closest('[data-wstab]');
+    if (t){ wsSt.tab = t.dataset.wstab === 'year' ? 'year' : 'today'; paint(); return; }
+    var s = e.target.closest('[data-wssort]');
+    if (s){ wsSt.sort = s.dataset.wssort; paint(); return; }
+    var mn = e.target.closest('[data-wsmin]');
+    if (mn){ wsSt.min = parseInt(mn.dataset.wsmin, 10) || 0; paint(); }
+  });
+  paint();
+  void m;
 }
 
 /* ------------------------------ 내보내기 · 인쇄 ------------------------------ */
@@ -11049,6 +11520,7 @@ function endMeeting(){
     if (!yes) return;
     pushUndo();
     sealRewards();        /* v67 — 이번 모임 보상 누적을 올해 원장에 딱 한 번 합산하고 새 모임 칸을 연다 */
+    sealWinStats();       /* v79.18 — 이번 모임 승패도 올해 원장에 합산하고 새 모임 칸을 연다(올해 누적 유지) */
     state.players = [];
     state.queue = [];
     state.history = [];
@@ -11595,10 +12067,13 @@ function bindEvents(){
       injectFromQueueToCourt(parseInt(inj.dataset.court, 10));
       return;
     }
-    var b = e.target.closest('[data-act="end"]');
-    if (!b) return;
-    if (wasCourtLong()) return;
-    confirmEndCourt(parseInt(b.dataset.court, 10));
+    /* v79.18 — [🏆 1팀 승리] / [🏆 2팀 승리] → 승리 축하 확인 창 → endCourt(idx, 'A'|'B') */
+    var wb = e.target.closest('[data-act="win"]');
+    if (wb){
+      if (wasCourtLong()) return;
+      confirmWinCourt(parseInt(wb.dataset.court, 10), wb.dataset.team === 'B' ? 'B' : 'A');
+      return;
+    }
   });
 
   // 선수 카드
