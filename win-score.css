@@ -1,5 +1,5 @@
 /* =====================================================================
-   v79.22 — 승리 점수 선택기(드럼롤) — 메인 보드 승리 확인 창(.modal.wincf)과
+   v79.23 — 승리 점수 선택기(드럼롤) — 메인 보드 승리 확인 창(.modal.wincf)과
    승리 리모컨(remote.html)이 함께 쓰는 공용 CSS.
    · 이긴 팀 점수는 기준 점수(25·21)로 고정 · 진 팀 점수만 위아래 드럼롤(스크롤 스냅)
      또는 ▼ / ▲ 화살표 버튼으로 한 점씩(꾹 누르면 연속) 내림.
@@ -84,7 +84,7 @@
   text-align:center; font-size:14px; font-weight:900; color:#B45309; line-height:1.3;
   background:#FFF3E0; border:1.5px solid #F59E0B; border-radius:10px; padding:6px 10px;
 }
-.wsp-err[hidden]{display:none !important}
+.wsp-err[hidden]{display:block !important; visibility:hidden; opacity:0}   /* v79.23 — 안내 문구가 사라져도 자리는 그대로(창 높이 움찔 방지 · 보조기기·포커스에서도 빠짐) */
 
 /* ---- 태블릿 아래 좁은 화면(폰) ---- */
 @media (max-width:600px){

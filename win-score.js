@@ -1,5 +1,5 @@
 /* =====================================================================
-   v79.22 — 승리 점수 선택기(드럼롤) — 메인 보드 승리 확인 창(index.html)과
+   v79.23 — 승리 점수 선택기(드럼롤) — 메인 보드 승리 확인 창(index.html)과
    승리 리모컨(remote.html)이 함께 쓰는 공용 스크립트.
 
    쓰는 법:
@@ -84,7 +84,7 @@
     }
     function emit(){
       var equal = loser >= target;
-      if (err) err.hidden = !equal;
+      if (err) err.hidden = !equal;   /* v79.23 — hidden 이어도 자리는 차지(창 높이 고정) */
       for (var i = 0; i < listeners.length; i++){ try { listeners[i](loser, equal); } catch(e){} }
     }
     function syncScroll(){
