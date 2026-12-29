@@ -2058,7 +2058,7 @@ body:not(.qwide) .court.live .wbtn{font-size:var(--wbfs, 13px)}
 .wq-allbtn[hidden]{display:none !important}
 
 /* ---- v79.21 — 메인 보드 승리 확인 창(.modal.wincf) 안에 승리 점수 드럼롤(.wsp · win-score.css) ----
-   리모컨 없이도 메인 보드에서 바로 [1팀/2팀 승리] → 진 팀 점수만 드럼롤(−5/−1/+1)로 내려 저장 · [점수 없이 승리만] 도 그대로 */
+   리모컨 없이도 메인 보드에서 바로 [1팀/2팀 승리] → 진 팀 점수만 드럼롤(▼ ▲ 화살표·드럼 굴리기)로 내려 저장 · [점수 없이 승리만] 도 그대로 */
 .modal.confirm-big.wincf.wincf-sc .mhead{padding:12px 24px 8px}
 .modal.confirm-big.wincf.wincf-sc .mhead h2{font-size:25px; letter-spacing:-.8px; padding-right:48px}
 .modal.confirm-big.wincf.wincf-sc .mhead p{font-size:13px; margin-top:2px}
@@ -4944,7 +4944,7 @@ function endCourt(idx, winner, score){
    · 리모컨(remote.html) 없이 메인 보드에서만 눌러도 똑같이 점수를 골라 저장합니다 — Code.gs 재배포와 무관하게 100% 동작.
    · 제목 🎉 이름1 · 이름2님 승리 축하합니다! (1팀 파랑 / 2팀 초록 그대로)
    · 한게임점수(state.gamePoint 25·21)에 맞춰 처음엔 25 : 25 (또는 21 : 21)로 열림 · 이긴 팀은 기준 점수 고정(🔒)
-   · 진 팀 점수만 드럼롤(스크롤 스냅) 또는 −5 / −1 / +1 로 내림 · 같으면 [🎉 확인] 비활성 + '진 팀 점수를 내려 주세요'
+   · 진 팀 점수만 드럼롤(스크롤 스냅) 또는 ▼ / ▲ 화살표(꾹 누르면 연속)로 내림 (v79.22) · 같으면 [🎉 확인] 비활성 + '진 팀 점수를 내려 주세요'
    · [🎉 확인 (25 : 19 저장)] → endCourt(idx, side, {targetScore, winScore, loseScore, scoreProvided:true})
    · [점수 없이 승리만] → endCourt(idx, side, {…scoreProvided:false}) — 진 팀 점수를 안 내려도 바로 승리 저장
    · [닫기 (계속 경기)] · [승패 없이 종료] · 5분 미만이면 [경기 취소 (승패·게임수 미반영)] 기존 그대로 유지 */

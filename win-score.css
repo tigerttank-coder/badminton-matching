@@ -1,8 +1,8 @@
 /* =====================================================================
-   v79.21 — 승리 점수 선택기(드럼롤) — 메인 보드 승리 확인 창(.modal.wincf)과
+   v79.22 — 승리 점수 선택기(드럼롤) — 메인 보드 승리 확인 창(.modal.wincf)과
    승리 리모컨(remote.html)이 함께 쓰는 공용 CSS.
    · 이긴 팀 점수는 기준 점수(25·21)로 고정 · 진 팀 점수만 위아래 드럼롤(스크롤 스냅)
-     또는 −5 / −1 / +1 빠른 버튼으로 내림.
+     또는 ▼ / ▲ 화살표 버튼으로 한 점씩(꾹 누르면 연속) 내림.
    · 색: .wsp.wa = 1팀 승리(파랑) · .wsp.wb = 2팀 승리(초록)
    · 크기 변수 --wsp-ih(한 칸 높이) · --wsp-dh(드럼 창 높이 = 3칸)
    ===================================================================== */
@@ -68,16 +68,18 @@
 .wsp-locknum{position:relative; z-index:2; font-size:56px; font-size:calc(var(--wsp-ih) * 1); font-weight:900; letter-spacing:-1px; color:var(--wsp-winD); font-variant-numeric:tabular-nums; line-height:1}
 .wsp-lock{font-size:12.5px; font-weight:800; color:var(--wsp-winD); white-space:nowrap}
 
-/* ---- 빠른 버튼 −5 / −1 / +1 ---- */
-.wsp-qbtns{display:flex; gap:6px; width:100%; margin-top:2px}
+/* ---- v79.22 — ▼ / ▲ 화살표로 한 점씩 (꾹 누르면 연속) ---- */
+.wsp-qbtns{display:flex; gap:8px; width:100%; margin-top:2px}
 .wsp-qb{
-  flex:1 1 0; min-width:0; height:40px; padding:0; border-radius:10px;
+  flex:1 1 0; min-width:0; height:56px; padding:0; border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
   background:#FFFFFF; border:1.5px solid #CBD5E1; color:#334155;
-  font-family:inherit; font-size:16px; font-weight:900; cursor:pointer; touch-action:manipulation;
+  font-family:inherit; font-size:26px; font-weight:900; line-height:1; cursor:pointer; touch-action:manipulation;
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
   transition:transform .06s, background .12s;
 }
 .wsp-qb:hover{background:#F1F5F9}
-.wsp-qb:active{transform:scale(.95)}
+.wsp-qb:active{transform:scale(.96); background:#E2E8F0}
 .wsp-err{
   text-align:center; font-size:14px; font-weight:900; color:#B45309; line-height:1.3;
   background:#FFF3E0; border:1.5px solid #F59E0B; border-radius:10px; padding:6px 10px;
@@ -95,7 +97,7 @@
   .wsp-band{left:5px; right:5px; border-radius:10px; border-width:1.5px}
   .wsp-drum{border-radius:12px}
   .wsp-lock{font-size:10.5px}
-  .wsp-qb{height:36px; font-size:14px; border-radius:9px}
+  .wsp-qb{height:48px; font-size:22px; border-radius:10px}
   .wsp-hint{font-size:12px; padding:6px 8px; border-radius:10px}
   .wsp-err{font-size:12px; padding:5px 8px}
 }

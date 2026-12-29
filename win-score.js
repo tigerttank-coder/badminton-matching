@@ -1,5 +1,5 @@
 /* =====================================================================
-   v79.21 — 승리 점수 선택기(드럼롤) — 메인 보드 승리 확인 창(index.html)과
+   v79.22 — 승리 점수 선택기(드럼롤) — 메인 보드 승리 확인 창(index.html)과
    승리 리모컨(remote.html)이 함께 쓰는 공용 스크립트.
 
    쓰는 법:
@@ -35,7 +35,7 @@
     }
     root.innerHTML =
       '<div class="wsp ' + cls + '" data-wsp>' +
-        '<div class="wsp-hint">처음엔 <b>' + target + ' : ' + target + '</b>로 열려요 → 진 팀 점수만 아래로 <b>드르륵 내려서</b> 반영!</div>' +
+        '<div class="wsp-hint">처음엔 <b>' + target + ' : ' + target + '</b>로 열려요 → 진 팀 점수를 <b>▼ ▲</b>로 내리거나 <b>드럼을 굴려서</b> 반영!</div>' +
         '<div class="wsp-grid">' +
           '<div class="wsp-col win">' +
             '<span class="wsp-badge win">' + winTag + ' · 🏆 승리</span>' +
@@ -54,9 +54,9 @@
               '<span class="wsp-band"></span>' + itemsHtml +
             '</div>' +
             '<div class="wsp-qbtns">' +
-              '<button type="button" class="wsp-qb" data-q="-5" aria-label="진 팀 점수 5점 내리기">−5</button>' +
-              '<button type="button" class="wsp-qb" data-q="-1" aria-label="진 팀 점수 1점 내리기">−1</button>' +
-              '<button type="button" class="wsp-qb" data-q="1" aria-label="진 팀 점수 1점 올리기">+1</button>' +
+              /* v79.22 — −5 / −1 / +1 글자 버튼 대신 ▼ ▲ 화살표로 한 점씩(꾹 누르면 연속) */
+              '<button type="button" class="wsp-qb" data-q="-1" aria-label="진 팀 점수 1점 내리기">▼</button>' +
+              '<button type="button" class="wsp-qb" data-q="1" aria-label="진 팀 점수 1점 올리기">▲</button>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -123,13 +123,32 @@
       });
     });
 
-    /* −5 / −1 / +1 */
+    /* v79.22 — ▼ / ▲ 화살표로 한 점씩 · 꾹 누르면(0.42초 뒤) 연속으로 */
+    var stopHolds = [];
     Array.prototype.slice.call(wrap.querySelectorAll('.wsp-qb')).forEach(function(b){
-      b.addEventListener('click', function(){
-        var q = parseInt(b.getAttribute('data-q'), 10);
-        if (isNaN(q)) return;
-        setLoser(loser + q);
+      var q = parseInt(b.getAttribute('data-q'), 10);
+      if (isNaN(q)) return;
+      var holdT = null, repT = null, didRepeat = false;
+      function stopHold(){
+        if (holdT){ clearTimeout(holdT); holdT = null; }
+        if (repT){ clearInterval(repT); repT = null; }
+      }
+      function step(){ setLoser(loser + q); }
+      b.addEventListener('pointerdown', function(e){
+        if (e.button != null && e.button !== 0) return;
+        stopHold(); didRepeat = false;
+        holdT = setTimeout(function(){
+          holdT = null; didRepeat = true;
+          repT = setInterval(step, 110);
+        }, 420);
       });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev){ b.addEventListener(ev, stopHold); });
+      b.addEventListener('click', function(){
+        stopHold();
+        if (didRepeat){ didRepeat = false; return; }   /* 꾹 눌렀으면 손 뗄 때 한 번 더 더하지 않음 */
+        step();
+      });
+      stopHolds.push(stopHold);
     });
 
     /* 키보드 ↑ ↓ */
@@ -153,7 +172,7 @@
       setLoser: function(v){ setLoser(v, { force: true }); },
       isEqual: function(){ return loser >= target; },
       onChange: function(fn){ if (typeof fn === 'function'){ listeners.push(fn); fn(loser, loser >= target); } },
-      destroy: function(){ window.removeEventListener('resize', onResize); clearTimeout(scrollTimer); try { root.innerHTML = ''; } catch(e){} }
+      destroy: function(){ window.removeEventListener('resize', onResize); clearTimeout(scrollTimer); try { stopHolds.forEach(function(f){ f(); }); } catch(e){} try { root.innerHTML = ''; } catch(e){} }
     };
   }
 
