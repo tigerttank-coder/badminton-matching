@@ -1943,7 +1943,7 @@ table.wsx-tbl{width:100%; border-collapse:collapse; font-variant-numeric:tabular
    사용자 지시: "자종처럼 수정해줘." (= 자동 운영 화면처럼)
    · 왼쪽 컬럼 = 1팀(teamA) 2명 위/아래 · 가운데 세로 구분선 + VS 배지(A안 중립 회색) · 오른쪽 컬럼 = 2팀(teamB) 2명 위/아래
    · 아래 버튼도 각 팀 컬럼 바로 아래 — 왼쪽 [🏆 1팀 승리](파랑) · 오른쪽 [🏆 2팀 승리](초록)
-   · 카드 안의 3컬럼 폭(.cn 과 .winbtns 모두 minmax(0,1fr) var(--vsw) minmax(0,1fr))이 같아 VS 칸·버튼이 컬럼에 정확히 정렬됩니다
+   · 이름 영역(.cn)은 3컬럼(minmax(0,1fr) var(--vsw) minmax(0,1fr)) 그대로 — 버튼 줄(.winbtns)은 v79.20에서 카드 전체 폭 반반 2컬럼으로 넓혔습니다(아래 v79.20 블록)
    · 이름 글씨는 fitManualCourtNames()가 카드 안에 잘리지 않는 가장 큰 크기로 실측 선택 — 3글자 기본, 4글자도 수용
    · 자동 운영(body.qwide · 901px 이상) 코트 카드는 v79.18 A안 그대로(이 블록은 body:not(.qwide)에서만 적용) */
 body:not(.qwide) .court.live{--vsw:30px; --nmfs:17px; --vsfs:11px; --vsh:20px}
@@ -1973,22 +1973,32 @@ body:not(.qwide) .court.live .cn .vs{
   color:#fff; background:#334155; border-radius:999px; white-space:nowrap;
   text-shadow:0 1px 0 rgba(0,0,0,.14); box-shadow:0 1px 2px rgba(15,23,42,.20), 0 0 0 2px rgba(255,255,255,.55) inset;
 }
+/* ===== v79.20 — 수동(기본) 화면 승리 버튼 줄(.winbtns)을 카드 전체 폭 반반 2컬럼으로 =====
+   사용자 지시(폰 캡처와 함께): "1팀 2팀 박스가 / 중간을 좀 마니 뛰운 느낌 인데. / 중간으로 붙여서 큰 박스 기준으로 / 중간을 좀 키워도 댈듯."
+   · v79.19의 3컬럼(minmax(0,1fr) var(--vsw) minmax(0,1fr), gap 0)은 가운데 VS 칸 폭(폰 28 · 태블릿 30px)만큼
+     두 버튼 사이가 벌어져 휑하고 버튼이 좁았습니다 → .winbtns 만 카드 전체 폭 기준 반반(1fr 1fr)으로 넓히고
+     가운데 간격은 얇게(폰 6px · 그 외 8px). 버튼 바깥 끝은 팀 이름 영역(.cn) 좌우 끝과 정확히 맞습니다.
+   · 이름 영역(.cn) 3컬럼 + VS 배치는 v79.19 그대로. 버튼 글씨 크기는 fitManualCourtNames()가 버튼 폭에 맞춰
+     잘리지 않는 가장 큰 크기를 0.5px 단위로 실측 선택(--wbfs 변수 · 기본 13px · 폰 12px · 최대 14px).
+   · 이 블록은 body:not(.qwide)에서만 적용 — 자동 운영(body.qwide) 코트 카드·.winbtns 는 v79.19 그대로(픽셀 변화 0)입니다. */
 body:not(.qwide) .court.live .winbtns{
-  display:grid; grid-template-columns:minmax(0,1fr) var(--vsw) minmax(0,1fr); gap:0;
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px;
 }
 body:not(.qwide) .court.live .winbtns .wbtn.wa{grid-column:1; grid-row:1; min-width:0}
-body:not(.qwide) .court.live .winbtns .wbtn.wb{grid-column:3; grid-row:1; min-width:0}
+body:not(.qwide) .court.live .winbtns .wbtn.wb{grid-column:2; grid-row:1; min-width:0}
+body:not(.qwide) .court.live .wbtn{font-size:var(--wbfs, 13px)}
 /* 폰(≤900px): 카드가 좁아 VS 칸·여백을 살짝 줄이고 이름은 더 크게(기본 18px · 최대 21px 자동 맞춤) */
 @media (max-width:900px){
   body:not(.qwide) .court.live{--vsw:28px; --nmfs:18px; --vsfs:10.5px; --vsh:18px; padding:6px 7px 8px; gap:2px}
   body:not(.qwide) .court.live .cbody{gap:3px}
   body:not(.qwide) .court.live .cn{row-gap:3px}
-  body:not(.qwide) .court.live .wbtn{font-size:11px; min-height:30px; padding:4px 2px; border-radius:7px; gap:3px}
+  body:not(.qwide) .court.live .winbtns{gap:6px}
+  body:not(.qwide) .court.live .wbtn{font-size:var(--wbfs, 12px); min-height:30px; padding:4px 2px; border-radius:7px; gap:3px}
 }
 /* 작은 태블릿 가로(901~1199px): 6코트 카드가 좁아 VS 칸을 살짝 줄고 버튼 글씨는 한 단계 작게 */
 @media (min-width:901px) and (max-width:1199px){
   body:not(.qwide) .court.live{--vsw:26px; --vsfs:10px; --vsh:18px}
-  body:not(.qwide) .court.live .wbtn{font-size:11px; letter-spacing:-.4px; padding:6px 1px; gap:3px}
+  body:not(.qwide) .court.live .wbtn{font-size:var(--wbfs, 11px); letter-spacing:-.4px; padding:6px 1px; gap:3px}
 }
 @media (prefers-color-scheme: dark){
   body:not(.qwide) .court.live .cn::before{background:linear-gradient(to bottom, rgba(16,28,46,0) 0%, #475569 14%, #475569 86%, rgba(16,28,46,0) 100%)}
@@ -3074,7 +3084,7 @@ function applyQueueWide(){
   if (qh) qh.hidden = !queueWide;
   updateQwideScale();
   if (queueWide){ $$('#courts .court').forEach(function(c){ c.style.height = ''; }); }   /* 그리드가 높이를 정하게 인라인 높이를 푼다 */
-  else { clearQwideCourtNames(); try { syncCourtHeights(); } catch(e){} }
+  else { clearQwideCourtNames(); try { fitManualCourtNames(); } catch(e){} try { syncCourtHeights(); } catch(e){} }   /* v79.20 — 자동 운영에서 수동으로 돌아올 때 버튼 글씨(--wbfs)도 다시 맞춤 */
   var btn = $('#btnQwide');
   if (btn){
     btn.classList.toggle('on', queueWide);
@@ -3480,16 +3490,31 @@ function fitManualCourtNames(){
     }
     el.style.fontSize = pick + 'px';
   });
-  /* 버튼 글씨([🏆 1팀 승리] · [🏆 2팀 승리])도 각 팀 컬럼 폭 안에 들어가게 — 기본(CSS) 크기로 넘칠 때만 0.5px씩 줄입니다 */
-  $$('.court.live .wbtn', wrap).forEach(function(btn){
-    btn.style.fontSize = '';
-    if (btn.scrollWidth <= btn.clientWidth) return;
-    var start = parseFloat(getComputedStyle(btn).fontSize) || 12.5;
-    for (var fs = start - 0.5; fs >= 8; fs -= 0.5){
-      btn.style.fontSize = fs + 'px';
-      if (btn.scrollWidth <= btn.clientWidth) break;
-    }
-  });
+  /* v79.20 — 버튼 글씨([🏆 1팀 승리] · [🏆 2팀 승리]): 버튼이 카드 반반으로 넓어진 폭에 맞춰
+     잘리지 않는 가장 큰 크기를 0.5px 단위로 실측 선택(최대 14px · 최소 8px). 결과는 --wbfs 변수에만 넣어
+     수동 CSS(body:not(.qwide))에서만 적용 — 자동 운영(body.qwide) 버튼 글씨는 건드리지 않습니다. */
+  if (!document.body.classList.contains('qwide')){
+    $$('.court.live .wbtn', wrap).forEach(function(btn){
+      btn.style.removeProperty('--wbfs');
+      if (!btn.clientWidth) return;
+      var cs = getComputedStyle(btn);
+      var avail = btn.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+      var rg = document.createRange(); rg.selectNodeContents(btn);
+      var pick = 8;
+      for (var fs = 14; fs >= 8; fs -= 0.5){
+        btn.style.setProperty('--wbfs', fs + 'px');
+        if (rg.getBoundingClientRect().width <= avail - 1){ pick = fs; break; }
+      }
+      btn.style.setProperty('--wbfs', pick + 'px');
+      if (pick === 8 && btn.scrollWidth > btn.clientWidth){
+        /* 8px 에서도 넘치는 아주 좁은 카드 — 잘림 0 이 될 때까지 더 줄입니다 */
+        for (var f2 = 7.5; f2 >= 6; f2 -= 0.5){
+          btn.style.setProperty('--wbfs', f2 + 'px');
+          if (btn.scrollWidth <= btn.clientWidth) break;
+        }
+      }
+    });
+  }
 }
 /* ⏰ 지각 · 😴 휴식 · 🏃 조퇴 — 오늘 대타 처리된 대상자 (대기열의 subKinds + subFrom 에서 유형별 중복 없이)
    v79.7 — 이름 칩을 눌러 그 선수를 미리 고른 채로 열 수 있게 id 도 함께 돌려준다 */
